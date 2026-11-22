@@ -16,7 +16,6 @@
             }
             this.items.push(product);
             this.isOpen = true;
-            if (window.TechSound) window.TechSound.playPop();
         },
         removeItem(id) {
             this.items = this.items.filter(i => i.id !== id);

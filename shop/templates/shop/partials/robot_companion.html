@@ -16,7 +16,7 @@
             }
         }
      }"
-     @robot-start.window="isHovering = true; hoveredTitle = $event.detail.title; if(window.TechSound) window.TechSound.playPop();"
+     @robot-start.window="isHovering = true; hoveredTitle = $event.detail.title;"
      @robot-stop.window="isHovering = false; hoveredTitle = '';"
      class="hidden md:block fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 font-sans pointer-events-none transition-transform duration-300 transform-gpu scale-75 sm:scale-100 origin-bottom-right"
      :class="{ 'robot-home-smooth-patrol': page === 'home' && !isHovering }">
@@ -84,10 +84,10 @@
                 </template>
                 <template x-if="!customAnswer">
                     <div class="flex flex-wrap gap-1 justify-center">
-                        <button type="button" @click="customAnswer = '{% if LANGUAGE_CODE == "ar" %}🚚 شحن مجاني للطلبات فوق 5,000 ج.م!{% else %}🚚 Free delivery on orders over 5,000 EGP!{% endif %}'; if(window.TechSound) window.TechSound.playPop();" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-[10px] text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors">
+                        <button type="button" @click="customAnswer = '{% if LANGUAGE_CODE == "ar" %}🚚 شحن مجاني للطلبات فوق 5,000 ج.م!{% else %}🚚 Free delivery on orders over 5,000 EGP!{% endif %}';" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-[10px] text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors">
                             🚚 {% trans "Shipping?" %}
                         </button>
-                        <button type="button" @click="customAnswer = '{% trans '🛡️ 2-Year Official Manufacturer Warranty!' %}'; if(window.TechSound) window.TechSound.playPop();" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-[10px] text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors">
+                        <button type="button" @click="customAnswer = '{% trans '🛡️ 2-Year Official Manufacturer Warranty!' %}';" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-[10px] text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors">
                             🛡️ {% trans "Warranty?" %}
                         </button>
                     </div>
@@ -108,7 +108,7 @@
                  'robot-heart-active border-rose-500/60 shadow-[0_0_35px_rgba(244,63,94,0.5)]': page === 'wishlist',
                  'robot-security-active border-indigo-500/60 shadow-[0_0_35px_rgba(99,102,241,0.5)]': page === 'dashboard'
              }"
-             @click="showBubble = !showBubble; if(window.TechSound) window.TechSound.playPop();">
+             @click="showBubble = !showBubble;">
             
             <svg class="w-12 h-12 text-slate-800" viewBox="0 0 100 100" fill="none">
                 <!-- Antenna & Glow Light -->

@@ -14,11 +14,9 @@
         spin() {
             if (this.isSpinning || this.revealed) return;
             this.isSpinning = true;
-            if (window.TechSound) window.TechSound.playPop();
             setTimeout(() => {
                 this.isSpinning = false;
                 this.revealed = true;
-                if (window.TechSound) window.TechSound.playSuccess();
                 localStorage.setItem('laplink_deal_revealed', 'true');
             }, 1800);
         }

@@ -58,7 +58,6 @@
                 if (this.charIdx < this.fullText.length) {
                     this.terminalText += this.fullText[this.charIdx];
                     this.charIdx++;
-                    if(window.TechSound && Math.random() > 0.6) window.TechSound.playPop();
                 } else {
                     clearInterval(timer);
                 }
@@ -133,8 +132,7 @@
                     <div class="absolute inset-4 border border-black/10 rounded-full animate-ping duration-[3s]"></div>
 
                     <!-- Robot Mascot Avatar -->
-                    <div class="w-40 h-40 rounded-full bg-[#F5F5F7] border border-black/[0.12] flex flex-col items-center justify-center shadow-sm relative z-10 transition-transform duration-500 group-hover:scale-110 cursor-pointer"
-                         @click="if(window.TechSound) window.TechSound.playSuccess();">
+                    <div class="w-40 h-40 rounded-full bg-[#F5F5F7] border border-black/[0.12] flex flex-col items-center justify-center shadow-sm relative z-10 transition-transform duration-500 group-hover:scale-110">
                         <svg class="w-20 h-20 text-white" viewBox="0 0 100 100" fill="none">
                             <line x1="50" y1="15" x2="50" y2="25" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
                             <circle cx="50" cy="12" r="5" fill="#10b981" class="animate-ping"/>
@@ -339,7 +337,6 @@
 
     canvas.addEventListener('mouseenter', () => {
         isHovered = true;
-        if(window.TechSound) window.TechSound.playPop();
     });
     
     canvas.addEventListener('touchstart', (e) => {
@@ -350,7 +347,6 @@
             mouseX = (e.touches[0].clientX - canvasRect.left) * scaleX;
             mouseY = (e.touches[0].clientY - canvasRect.top) * scaleY;
         }
-        if(window.TechSound) window.TechSound.playPop();
     }, { passive: true });
 
     canvas.addEventListener('mouseleave', () => { 
