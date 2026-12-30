@@ -1,0 +1,1 @@
+<span id="wishlist-counter"{% if oob %} hx-swap-oob="true"{% endif %} class="px-1.5 py-0.5 min-w-[18px] text-center text-[10px] font-bold rounded-full bg-[#111827] text-white transition-colors shadow-sm{% if not wishlist_count %} hidden{% endif %}">{{ wishlist_count|default:0 }}</span>

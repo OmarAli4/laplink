@@ -80,7 +80,7 @@ class ProductAdmin(ModelAdmin):
     list_display_links = ['product_preview', 'name']
     list_editable = ['price', 'stock_quantity']
     list_filter = ['available', 'is_featured', 'category', 'subcategory', 'brand', 'created']
-    search_fields = ['name', 'description']
+    search_fields = ['name', 'name_ar', 'description']
     @admin.action(description="✨ Standardize Titles with AI (Clean English Format)")
     def standardize_titles_with_ai(self, request, queryset):
         from .ai_service import batch_standardize_product_titles
@@ -141,13 +141,38 @@ class ProductAdmin(ModelAdmin):
             product.save(update_fields=['price'])
         self.message_user(request, "Price increased by 10% for selected products.")
 
-    actions = [standardize_titles_with_ai, run_ai_vision_tagging, apply_10_percent_discount, increase_10_percent_price]
+    @admin.action(description="🙈 Hide selected products from the store")
+    def hide_products(self, request, queryset):
+        count = 0
+        for product in queryset.filter(available=True):
+            product.available = False
+            product.save(update_fields=['available'])
+            count += 1
+        self.message_user(request, f"{count} products hidden. Their past orders are unchanged.")
+
+    def has_delete_permission(self, request, obj=None):
+        """
+        Deleting a sold product would delete its lines in past orders and change their totals.
+        Django also asks this for every product when a category is deleted.
+        """
+        if obj and obj.order_items.exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        product = self.get_object(request, object_id)
+        if request.method == 'GET' and product and product.order_items.exists():
+            self.message_user(request, "This product is part of past orders, so it can't be deleted. "
+                                       "Untick “available” to hide it.", level='WARNING')
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    actions = [hide_products, standardize_titles_with_ai, run_ai_vision_tagging, apply_10_percent_discount, increase_10_percent_price]
     inlines = [ProductImageInline, ProductSpecInline]
     readonly_fields = ['search_indexed_at']
     
     fieldsets = (
         ('General Information', {
-            'fields': ('category', 'subcategory', 'brand', 'name', 'slug', 'image', 'description')
+            'fields': ('category', 'subcategory', 'brand', 'name', 'name_ar', 'slug', 'image', 'description', 'description_ar')
         }),
         ('Pricing & Stock', {
             'fields': ('price', 'sale_price', 'sale_start', 'sale_end', 'stock_quantity', 'available')
@@ -169,7 +194,9 @@ class ProductAdmin(ModelAdmin):
 
     @admin.display(description="Status")
     def availability_badge(self, obj):
-        return "In Stock" if obj.available else "Out of Stock"
+        if not obj.available:
+            return "Hidden"
+        return "Visible" if obj.stock_quantity else "Visible, out of stock"
 
     @admin.display(description="Featured")
     def featured_badge(self, obj):

@@ -1,0 +1,142 @@
+[
+ {
+  "id": 304,
+  "match": "iPad",
+  "name_ar": "آيباد أبل 11 بوصة بمعالج A16 – واي فاي 128 جيجا",
+  "description": "Apple iPad with an 11-inch screen, the A16 chip, Wi-Fi and 128 GB of storage. Suitable for study notes, reading, drawing and streaming.",
+  "description_ar": "آيباد أبل بشاشة 11 بوصة ومعالج A16 واتصال واي فاي ومساحة 128 جيجا. مناسب لملاحظات المذاكرة والقراءة والرسم والمشاهدة."
+ },
+ {
+  "id": 293,
+  "match": "OSMO",
+  "name_ar": "جيمبال موبايل DJI Osmo Mobile 7P",
+  "description": "DJI Osmo Mobile 7P phone gimbal for steadier video while you walk or move. For Reels, TikTok, travel clips and product videos.",
+  "description_ar": "جيمبال DJI Osmo Mobile 7P للموبايل علشان فيديو أثبت وانت بتتحرك. مناسب للريلز وتيك توك وفيديوهات السفر والمنتجات."
+ },
+ {
+  "id": 87,
+  "match": "M2",
+  "name_ar": "مايك لاسلكي هوليلاند لارك M2",
+  "description": "Hollyland Lark M2 wireless lavalier microphone. Clip it to your shirt for clearer voice in videos, interviews and online lessons.",
+  "description_ar": "مايك هوليلاند لارك M2 لاسلكي بيتثبت في هدومك لصوت أوضح في الفيديوهات والمقابلات والشرح أونلاين."
+ },
+ {
+  "id": 88,
+  "match": "M2S",
+  "name_ar": "مايك لاسلكي هوليلاند لارك M2S",
+  "description": "Hollyland Lark M2S wireless lavalier microphone for phone and camera video, interviews and lessons.",
+  "description_ar": "مايك هوليلاند لارك M2S لاسلكي لتصوير الموبايل والكاميرا والمقابلات والشرح."
+ },
+ {
+  "id": 86,
+  "match": "A1",
+  "name_ar": "مايك لاسلكي هوليلاند لارك A1 كومبو – مايكين",
+  "description": "Hollyland Lark A1 Combo Duo: a wireless lavalier set with two microphones, so two people can be recorded together.",
+  "description_ar": "طقم هوليلاند لارك A1 كومبو ديو لاسلكي بمايكين علشان تسجل لشخصين في نفس الوقت."
+ },
+ {
+  "id": 111,
+  "match": "20,000",
+  "name_ar": "باور بانك أنكر زولو 20000 مللي أمبير 22.5 وات بكابل تايب سي مدمج",
+  "description": "Anker Zolo power bank (A110EH11) with 20,000 mAh, up to 22.5 W output and a built-in USB-C cable, so there is no cable to forget.",
+  "description_ar": "باور بانك أنكر زولو (A110EH11) سعة 20000 مللي أمبير وقدرة لحد 22.5 وات وبكابل تايب سي مدمج، يعني مش هتنسى الكابل."
+ },
+ {
+  "id": 110,
+  "match": "10,000",
+  "name_ar": "باور بانك أنكر زولو 10000 مللي أمبير 22.5 وات بكابل تايب سي مدمج",
+  "description": "Anker Zolo power bank (A110DH11) with 10,000 mAh, up to 22.5 W output and a built-in USB-C cable. The lighter choice for daily use.",
+  "description_ar": "باور بانك أنكر زولو (A110DH11) سعة 10000 مللي أمبير وقدرة لحد 22.5 وات وبكابل تايب سي مدمج. الاختيار الأخف للاستخدام اليومي."
+ },
+ {
+  "id": 178,
+  "match": "20,000",
+  "name_ar": "باور بانك SNZOU PowerPack سعة 20000 مللي أمبير 45 وات (SN-939)",
+  "description": "SNZOU PowerPack SN-939 power bank with 20,000 mAh and up to 45 W output for phones, tablets and laptops that charge over USB-C.",
+  "description_ar": "باور بانك SNZOU PowerPack SN-939 سعة 20000 مللي أمبير وقدرة لحد 45 وات للموبايل والتابلت واللاب توب اللي بيشحن من USB-C."
+ },
+ {
+  "id": 119,
+  "match": "5-in-1",
+  "name_ar": "مشترك أنكر USB-C 5 في 1 بمخرج HDMI 4K وشحن 100 وات",
+  "description": "Anker 5-in-1 USB-C hub with a 4K HDMI port and 100 W power input. Connect a screen and accessories through one USB-C port.",
+  "description_ar": "مشترك أنكر USB-C 5 في 1 بمخرج HDMI 4K ودعم شحن 100 وات. وصّل شاشة واكسسواراتك من مدخل USB-C واحد."
+ },
+ {
+  "id": 217,
+  "match": "H640P",
+  "name_ar": "تابلت رسم هيون Inspiroy H640P",
+  "description": "Huion Inspiroy H640P pen tablet for drawing, design and online teaching. Compact enough to carry with a laptop.",
+  "description_ar": "تابلت رسم هيون Inspiroy H640P للرسم والتصميم والشرح أونلاين، وحجمه سهل تشيله مع اللاب توب."
+ },
+ {
+  "id": 216,
+  "match": "H430P",
+  "name_ar": "تابلت رسم هيون Inspiroy H430P للمبتدئين",
+  "description": "Huion Inspiroy H430P small pen tablet. A simple starting point for beginners, digital signatures and online lessons.",
+  "description_ar": "تابلت رسم هيون Inspiroy H430P صغير الحجم، بداية بسيطة للمبتدئين والتوقيع الإلكتروني والشرح أونلاين."
+ },
+ {
+  "id": 211,
+  "match": "HS610",
+  "name_ar": "تابلت رسم هيون HS610",
+  "description": "Huion HS610 pen tablet with a larger drawing area for illustration, photo editing and design work.",
+  "description_ar": "تابلت رسم هيون HS610 بمساحة رسم أكبر للرسم الرقمي وتعديل الصور والتصميم."
+ },
+ {
+  "id": 219,
+  "match": "KAMVAS 12",
+  "name_ar": "شاشة رسم هيون Kamvas Pro 12",
+  "description": "Huion Kamvas Pro 12 pen display. Draw directly on the screen for illustration, retouching and design.",
+  "description_ar": "شاشة رسم هيون Kamvas Pro 12 بترسم عليها مباشرة للرسم الرقمي والتصميم وتعديل الصور."
+ },
+ {
+  "id": 240,
+  "match": "VR300",
+  "name_ar": "راوتر مودم تي بي لينك Archer VR300 – VDSL/ADSL بسرعة AC1200",
+  "description": "TP-Link Archer VR300 AC1200 dual-band modem router for VDSL and ADSL lines, so it connects straight to the home phone line.",
+  "description_ar": "راوتر مودم تي بي لينك Archer VR300 ثنائي النطاق AC1200 لخطوط VDSL وADSL، بيتوصل مباشرة بخط التليفون الأرضي."
+ },
+ {
+  "id": 241,
+  "match": "W9950",
+  "name_ar": "راوتر مودم تي بي لينك TD-W9950 – VDSL/ADSL سرعة 300 ميجا",
+  "description": "TP-Link TD-W9950 300 Mbps Wireless N modem router for VDSL and ADSL lines. A simple choice for smaller homes.",
+  "description_ar": "راوتر مودم تي بي لينك TD-W9950 بسرعة واي فاي 300 ميجا لخطوط VDSL وADSL، اختيار بسيط للبيوت الصغيرة."
+ },
+ {
+  "id": 239,
+  "match": "C50",
+  "name_ar": "راوتر تي بي لينك Archer C50 ثنائي النطاق AC1200",
+  "description": "TP-Link Archer C50 AC1200 dual-band Wi-Fi router. It needs a separate modem if your internet comes through the phone line.",
+  "description_ar": "راوتر تي بي لينك Archer C50 ثنائي النطاق AC1200. محتاج مودم منفصل لو النت عندك من خط التليفون."
+ },
+ {
+  "id": 243,
+  "match": "X10",
+  "name_ar": "نظام واي فاي 6 تي بي لينك Deco X10 – شبكة Mesh AX1500",
+  "description": "TP-Link Deco X10 AX1500 whole-home mesh system with Wi-Fi 6, for homes where one router doesn’t reach every room.",
+  "description_ar": "نظام تي بي لينك Deco X10 AX1500 Mesh بتقنية واي فاي 6، للبيوت اللي راوتر واحد مش بيغطي كل أوضها."
+ },
+ {
+  "id": 206,
+  "match": "MK270",
+  "name_ar": "كيبورد وماوس لاسلكي لوجيتك MK270",
+  "description": "Logitech MK270 wireless keyboard and mouse set for office, home and study.",
+  "description_ar": "طقم كيبورد وماوس لاسلكي لوجيتك MK270 للمكتب والبيت والمذاكرة."
+ },
+ {
+  "id": 205,
+  "match": "M185",
+  "name_ar": "ماوس لاسلكي لوجيتك M185",
+  "description": "Logitech M185 wireless mouse with a USB receiver. A simple mouse for a laptop bag or desk.",
+  "description_ar": "ماوس لاسلكي لوجيتك M185 بريسيفر USB، ماوس بسيط للمكتب أو لشنطة اللاب توب."
+ },
+ {
+  "id": 352,
+  "match": "CB-8298",
+  "name_ar": "شنطة ضهر كول بيل CB-8298 لاب توب 17.3 بوصة سعة 36 لتر",
+  "description": "CoolBell CB-8298 expandable 36-litre backpack for laptops up to 17.3 inches, with a 180-degree opening and a USB-A charging port.",
+  "description_ar": "شنطة ضهر كول بيل CB-8298 قابلة للتوسيع سعة 36 لتر للاب توب لحد 17.3 بوصة، بتفتح 180 درجة وفيها مدخل شحن USB-A."
+ }
+]

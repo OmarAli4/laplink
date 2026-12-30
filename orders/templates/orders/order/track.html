@@ -2,7 +2,7 @@
 {% load static %}
 {% load i18n %}
 
-{% block title %}{% trans "Track Order" %} #{{ order_id }} | Lap Link{% endblock %}
+{% block title %}{% if order %}{% trans "Track Order" %} #{{ order_id }}{% else %}{% trans "Track your order" %}{% endif %} | Lap Link{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -13,26 +13,28 @@
             🔒
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-[#111827] mb-2">
-            {% if LANGUAGE_CODE == 'ar' %}تأكيد ملكية الطلب #{{ order_id }}{% else %}Verify Order #{{ order_id }}{% endif %}
+            {% trans "Track your order" %}
         </h1>
         <p class="text-xs sm:text-sm text-[#6E6E73] mb-6">
-            {% if LANGUAGE_CODE == 'ar' %}لحماية بياناتك، يرجى إدخال رقم الموبايل أو آخر 4 أرقام المسجلة بالطلب لعرض حالة الشحنة.{% else %}For your privacy, please enter the mobile number (or last 4 digits) used on this order.{% endif %}
+            {% trans "Enter your order number and the mobile number you ordered with." %}
         </p>
 
-        {% if phone_error %}
-        <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-            {% if LANGUAGE_CODE == 'ar' %}رقم الموبايل غير مطابق لهذا الطلب. حاول مرة أخرى.{% else %}Mobile number does not match this order. Please try again.{% endif %}
-        </div>
+        {% if track_error %}
+        <div role="alert" class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">{{ track_error }}</div>
         {% endif %}
 
-        <form method="post" class="space-y-4">
+        <form method="post" action="{% url 'orders:order_lookup' %}" class="space-y-4 text-start">
             {% csrf_token %}
-            <input type="tel"
-                   name="phone"
-                   dir="ltr"
-                   required
-                   placeholder="010XXXXXXXX"
-                   class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.1] text-center font-mono text-sm text-[#111827] focus:bg-white focus:border-[#111827] focus:outline-none">
+            <div>
+                <label for="track_order" class="block text-xs font-bold text-[#1D1D1F] mb-1.5">{% trans "Order number" %}</label>
+                <input type="text" inputmode="numeric" name="order_id" id="track_order" dir="ltr" required value="{{ order_id|default:'' }}"
+                       class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.1] text-center font-mono text-sm text-[#111827] focus:bg-white focus:border-[#111827] focus:outline-none">
+            </div>
+            <div>
+                <label for="track_phone" class="block text-xs font-bold text-[#1D1D1F] mb-1.5">{% trans "Mobile number" %}</label>
+                <input type="tel" name="phone" id="track_phone" dir="ltr" required autocomplete="tel" placeholder="01012345678"
+                       class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.1] text-center font-mono text-sm text-[#111827] focus:bg-white focus:border-[#111827] focus:outline-none">
+            </div>
             <button type="submit" class="w-full py-3.5 rounded-full bg-[#111827] hover:bg-black text-white font-extrabold text-sm transition-colors shadow-sm cursor-pointer">
                 {% if LANGUAGE_CODE == 'ar' %}عرض حالة الطلب{% else %}View Order Status{% endif %}
             </button>
@@ -45,17 +47,21 @@
 
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-black/[0.08] pb-6 mb-6">
             <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">⚡ {% trans "Live Tracking" %}</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">{% trans "Order status" %}</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1">{% trans "Order" %} #{{ order.id }}</h1>
                 <p class="text-xs text-[#6E6E73] mt-1">{% trans "Placed on" %} {{ order.created|date:"N j, Y, P" }}</p>
             </div>
 
             <span class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border
-                         {% if order.status == 'delivered' %}bg-emerald-50 border-emerald-300 text-emerald-800{% elif order.status == 'shipped' %}bg-[#F5F5F7] border-black/15 text-[#111827]{% else %}bg-amber-50 border-amber-300 text-amber-800{% endif %}">
-                {{ order.get_status_display }}
+                         {% if order.status == 'delivered' %}bg-emerald-50 border-emerald-300 text-emerald-800{% elif order.status == 'shipped' %}bg-[#F5F5F7] border-black/15 text-[#111827]{% elif order.status == 'cancelled' %}bg-rose-50 border-rose-300 text-rose-800{% else %}bg-amber-50 border-amber-300 text-amber-800{% endif %}">
+                {{ order.status_label }}
             </span>
         </div>
 
+        {% if order.status == 'cancelled' %}
+        <p class="py-4 text-sm text-[#1D1D1F]">{% trans "This order was cancelled. If you did not ask for that, message us on WhatsApp." %}
+            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0066CC]" dir="ltr">01009019079</a></p>
+        {% else %}
         <!-- 4-Step Interactive Visual Progress Line -->
         <div class="py-4 sm:py-6">
             <!-- Mobile: Clean Vertical Timeline (< sm) -->
@@ -75,7 +81,7 @@
                     <div class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center font-bold text-xs border-2 transition-all duration-300 {% if step >= 2 %}bg-emerald-600 border-emerald-500 text-white shadow-sm{% else %}bg-[#F5F5F7] border-black/10 text-[#6E6E73]{% endif %}">
                         {% if step >= 2 %}✓{% else %}2{% endif %}
                     </div>
-                    <span class="text-xs font-bold {% if step >= 2 %}text-[#111827]{% else %}text-[#6E6E73]{% endif %}">{% trans "Hardware Inspection" %}</span>
+                    <span class="text-xs font-bold {% if step >= 2 %}text-[#111827]{% else %}text-[#6E6E73]{% endif %}">{% trans "Preparing your order" %}</span>
                 </div>
 
                 <!-- Step 3: Out for Delivery -->
@@ -116,7 +122,7 @@
                     <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm border-2 transition-all duration-300 {% if step >= 2 %}bg-emerald-600 border-emerald-500 text-white shadow-sm{% else %}bg-[#F5F5F7] border-black/10 text-[#6E6E73]{% endif %}">
                         {% if step >= 2 %}✓{% else %}2{% endif %}
                     </div>
-                    <span class="text-xs font-bold mt-2.5 text-center {% if step >= 2 %}text-[#111827]{% else %}text-[#6E6E73]{% endif %}">{% trans "Hardware Inspection" %}</span>
+                    <span class="text-xs font-bold mt-2.5 text-center {% if step >= 2 %}text-[#111827]{% else %}text-[#6E6E73]{% endif %}">{% trans "Preparing your order" %}</span>
                 </div>
 
                 <!-- Step 3: Out for Delivery -->
@@ -136,6 +142,13 @@
                 </div>
             </div>
         </div>
+        {% if order.shipping_provider or order.tracking_number %}
+        <dl class="pt-5 border-t border-black/[0.08] flex flex-wrap gap-x-10 gap-y-3 text-sm">
+            {% if order.shipping_provider %}<div><dt class="text-xs text-[#6E6E73]">{% trans "Courier" %}</dt><dd class="font-bold text-[#111827]">{{ order.shipping_provider }}</dd></div>{% endif %}
+            {% if order.tracking_number %}<div><dt class="text-xs text-[#6E6E73]">{% trans "Tracking number" %}</dt><dd class="font-bold text-[#111827] font-mono" dir="ltr">{{ order.tracking_number }}</dd></div>{% endif %}
+        </dl>
+        {% endif %}
+        {% endif %}
     </div>
 
     <!-- Order Items Summary -->

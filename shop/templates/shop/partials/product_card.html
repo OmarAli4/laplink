@@ -7,7 +7,7 @@
     <div class="aspect-square w-full rounded-xl sm:rounded-2xl bg-[#F5F5F7] overflow-hidden relative mb-2.5 sm:mb-4 flex items-center justify-center p-2 sm:p-3">
         <a href="{% url 'shop:product_detail' product.id product.slug %}" class="w-full h-full flex items-center justify-center">
             {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
+            <img src="{{ product.image.url }}" alt="{{ product.display_name }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
             {% else %}
             <div class="w-12 h-12 text-[#6E6E73]/50 flex items-center justify-center text-2xl">⚡</div>
             {% endif %}
@@ -26,19 +26,7 @@
 
         <!-- Wishlist Button -->
         <div class="absolute top-2 ltr:right-2 rtl:left-2 sm:top-2.5 sm:ltr:right-2.5 sm:rtl:left-2.5 z-20">
-            <button type="button"
-                    hx-post="{% url 'shop:wishlist_toggle' product.id %}"
-                    hx-target="#wishlist-{{ card_prefix|default:'home' }}-btn-{{ product.id }}"
-                    id="wishlist-{{ card_prefix|default:'home' }}-btn-{{ product.id }}"
-                    hx-swap="outerHTML"
-                    class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border {% if product.id in wishlisted_product_ids %}border-rose-500 bg-rose-50{% else %}border-black/[0.08] bg-white/95 backdrop-blur-sm hover:border-black/25{% endif %} transition-all duration-200 shadow-sm hover:scale-110"
-                    title="{% if product.id in wishlisted_product_ids %}{% trans 'Remove from Wishlist' %}{% else %}{% trans 'Add to Wishlist' %}{% endif %}">
-                <svg class="w-4 h-4 {% if product.id in wishlisted_product_ids %}text-rose-600 fill-current{% else %}text-[#6E6E73] hover:text-rose-600{% endif %} transition-colors"
-                     {% if product.id not in wishlisted_product_ids %}fill="none" stroke="currentColor" stroke-width="2"{% endif %}
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-            </button>
+            {% if product.id in wishlisted_product_ids %}{% include "shop/partials/wishlist_heart.html" with in_wishlist=True heart_size="sm" %}{% else %}{% include "shop/partials/wishlist_heart.html" with in_wishlist=False heart_size="sm" %}{% endif %}
         </div>
     </div>
 
@@ -49,9 +37,9 @@
                 {{ product.brand.name|default:"Lap Link" }}
             </span>
             <a href="{% url 'shop:product_detail' product.id product.slug %}" class="block mt-0.5">
-                <h4 class="text-xs sm:text-sm font-semibold text-[#1D1D1F] group-hover:text-[#0066CC] transition-colors line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
-                    {{ product.name }}
-                </h4>
+                <h3 class="text-xs sm:text-sm font-semibold text-[#1D1D1F] group-hover:text-[#0066CC] transition-colors line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
+                    {{ product.display_name }}
+                </h3>
             </a>
         </div>
 
@@ -78,7 +66,7 @@
                 <input type="hidden" name="override" value="False">
                 <button type="submit"
                         class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#111827] hover:bg-black text-white flex items-center justify-center transition-all duration-200 shadow-sm hover:scale-105 active:scale-95 shrink-0"
-                        title="{% trans 'Quick Add to Cart' %}">
+                        aria-label="{% trans 'Add to Cart' %}: {{ product.display_name }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
                     </svg>

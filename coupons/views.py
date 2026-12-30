@@ -1,108 +1,56 @@
+import json
+
+from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from .models import Coupon
+from django.views.decorators.http import require_POST
+
 from .forms import CouponApplyForm
+from .models import Coupon
+
+
+def _perks(coupon):
+    if coupon.discount_type == 'fixed':
+        text = _('%(amount)s EGP off') % {'amount': coupon.discount}
+    else:
+        text = _('%(pct)s%% off') % {'pct': coupon.discount}
+    return f"{text} + {_('Free Shipping')}" if coupon.is_free_shipping else text
 
 
 @require_POST
 def coupon_apply(request):
     """
-    Validate and apply a coupon code.
-
-    HTMX behaviour:
-      - Returns the cart_summary partial with updated totals,
-        swapped into #cart-summary.
-      - Sets HX-Trigger to fire a toast notification.
-
-    Non-HTMX fallback:
-      - Redirects to the cart detail page.
+    Apply a coupon code. HTMX requests get the updated totals back (cart or checkout summary)
+    plus a toast; plain form posts are redirected to where they came from.
     """
+    from cart.cart import Cart
+    from cart.views import _build_cart_context
+
     now = timezone.now()
     form = CouponApplyForm(request.POST)
+    coupon = Coupon.objects.filter(
+        code__iexact=form.cleaned_data['code'], valid_from__lte=now, valid_to__gte=now, active=True,
+    ).first() if form.is_valid() else None
 
-    if form.is_valid():
-        code = form.cleaned_data['code']
-        try:
-            coupon = Coupon.objects.get(
-                code__iexact=code,
-                valid_from__lte=now,
-                valid_to__gte=now,
-                active=True,
-            )
+    if coupon and coupon.can_be_used():
+        request.session['coupon_id'] = coupon.id
+        applied = True
+        message = _('Coupon "%(code)s" applied — %(perk)s!') % {'code': coupon.code, 'perk': _perks(coupon)}
+    else:
+        request.session['coupon_id'] = None
+        applied = False
+        message = _('This coupon has reached its usage limit.') if coupon else _('Invalid or expired coupon code.')
 
-            if not coupon.can_be_used():
-                request.session['coupon_id'] = None
-                if request.headers.get('HX-Request'):
-                    from cart.cart import Cart
-                    from cart.views import _build_cart_context
-                    cart = Cart(request)
-                    context = _build_cart_context(request, cart)
-                    context['coupon_error'] = _('This coupon has reached its usage limit.')
-                    import json
-                    response = render(request, 'cart/partials/cart_summary.html', context)
-                    response['HX-Trigger'] = json.dumps({
-                        'toast': {'message': _('Coupon usage limit reached.'), 'type': 'error'}
-                    })
-                    return response
-                return redirect('cart:cart_detail')
+    at_checkout = 'checkout' in request.POST
+    if not request.headers.get('HX-Request'):
+        (messages.success if applied else messages.error)(request, message)
+        return redirect('orders:order_create' if at_checkout else 'cart:cart_detail')
 
-            request.session['coupon_id'] = coupon.id
-
-            if request.headers.get('HX-Request'):
-                from cart.cart import Cart
-                from cart.views import _build_cart_context
-                cart = Cart(request)
-                context = _build_cart_context(request, cart)
-                context['coupon_message'] = _('Coupon "%(code)s" applied!') % {'code': coupon.code}
-
-                import json
-                response = render(
-                    request,
-                    'cart/partials/cart_summary.html',
-                    context,
-                )
-
-                if coupon.discount_type == 'fixed':
-                    perk_msg = _('%(amount)s EGP off') % {'amount': coupon.discount}
-                else:
-                    perk_msg = _('%(pct)s%% off') % {'pct': coupon.discount}
-                if coupon.is_free_shipping:
-                    perk_msg += ' + ' + _('Free Shipping')
-
-                response['HX-Trigger'] = json.dumps({
-                    'toast': {
-                        'message': _('Coupon "%(code)s" applied — %(perk)s!') % {'code': coupon.code, 'perk': perk_msg},
-                        'type': 'success',
-                    }
-                })
-                return response
-
-            return redirect('cart:cart_detail')
-
-        except Coupon.DoesNotExist:
-            request.session['coupon_id'] = None
-
-            if request.headers.get('HX-Request'):
-                from cart.cart import Cart
-                from cart.views import _build_cart_context
-                cart = Cart(request)
-                context = _build_cart_context(request, cart)
-                context['coupon_error'] = _('Invalid or expired coupon code.')
-
-                import json
-                response = render(
-                    request,
-                    'cart/partials/cart_summary.html',
-                    context,
-                )
-                response['HX-Trigger'] = json.dumps({
-                    'toast': {
-                        'message': _('Invalid or expired coupon code.'),
-                        'type': 'error',
-                    }
-                })
-                return response
-
-    return redirect('cart:cart_detail')
+    context = _build_cart_context(request, Cart(request))
+    context['coupon_message' if applied else 'coupon_error'] = message
+    context['swap_totals'] = at_checkout
+    template = 'orders/order/partials/summary.html' if at_checkout else 'cart/partials/cart_summary.html'
+    response = render(request, template, context)
+    response['HX-Trigger'] = json.dumps({'toast': {'message': message, 'type': 'success' if applied else 'error'}})
+    return response

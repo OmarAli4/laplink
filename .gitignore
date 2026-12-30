@@ -32,3 +32,9 @@ desktop.ini
 *.log
 *.pot
 scripts/archive/
+
+# Price snapshots written by apply_smart_prices
+/backups/
+
+# Local preview copy
+live_preview/

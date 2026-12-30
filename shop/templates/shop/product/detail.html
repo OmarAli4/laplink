@@ -2,16 +2,13 @@
 {% load static %}
 {% load i18n %}
 
-{% block title %}{{ product.name }} | Lap Link{% endblock %}
-{% block meta_description %}{{ product.description|truncatewords:25 }}{% endblock %}
-
 {% block content %}
 <div class="relative w-full bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white pb-24">
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         <!-- Breadcrumbs Navigation -->
-        <nav class="scroll-reveal mb-6 sm:mb-8 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
+        <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-6 sm:mb-8 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
             <a href="{% url 'shop:home' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Home" %}</a>
             <span>/</span>
             <a href="{% url 'shop:product_list' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Catalog" %}</a>
@@ -24,7 +21,7 @@
             <a href="{{ product.subcategory.get_absolute_url }}" class="hover:text-[#0066CC] transition-colors">{% if request.LANGUAGE_CODE == 'ar' and product.subcategory.name_ar %}{{ product.subcategory.name_ar }}{% else %}{{ product.subcategory.name }}{% endif %}</a>
             {% endif %}
             <span>/</span>
-            <span class="text-[#111827] font-semibold truncate max-w-[200px] sm:max-w-md">{{ product.name }}</span>
+            <span class="text-[#111827] font-semibold truncate max-w-[200px] sm:max-w-md">{{ product.display_name }}</span>
         </nav>
 
         <!-- Main Product Presentation Stage (2 Columns: Sticky Media + Scrolling Hardware Odyssey) -->
@@ -35,54 +32,17 @@
             <!-- ========================================================= -->
             <div class="lg:col-span-6 lg:sticky lg:top-24"
                  x-data="{ 
-                    mainImage: '{% if product.image %}{{ product.image.url }}{% endif %}', 
-                    activeHotspot: null 
+                    mainImage: '{% if product.image %}{{ product.image.url }}{% endif %}'
                  }">
 
                 <!-- Main Feature Image Display -->
                 <div class="aspect-square rounded-3xl sm:rounded-[2.5rem] overflow-hidden bg-[#F5F5F7] border border-black/[0.08] shadow-sm relative mb-4 flex items-center justify-center p-4 sm:p-6 group">
                     {% if product.image %}
-                    <img :src="mainImage"
-                         alt="{{ product.name }}"
+                    <img src="{{ product.image.url }}" :src="mainImage"
+                         alt="{{ product.display_name }}"
                          fetchpriority="high"
                          decoding="async"
                          class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-700 ease-out">
-
-                    <!-- Hotspot 1: Official Warranty Indicator -->
-                    <div class="absolute top-1/4 left-1/4 z-20">
-                        <button @click="activeHotspot = activeHotspot === 1 ? null : 1"
-                                class="w-8 h-8 rounded-full bg-white/95 border-2 border-emerald-600 flex items-center justify-center text-emerald-600 font-bold text-xs shadow-lg hover:scale-110 transition-transform focus:outline-none"
-                                title="Click for details">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40"></span>
-                            <span>+</span>
-                        </button>
-                        <div x-show="activeHotspot === 1" x-cloak
-                             @click.outside="activeHotspot = null"
-                             x-transition:enter="transition ease-out duration-200"
-                             x-transition:enter-start="opacity-0 scale-90 translate-y-2"
-                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                             class="absolute top-10 ltr:left-0 rtl:right-0 sm:top-0 sm:ltr:left-10 sm:rtl:right-10 w-44 sm:w-48 max-w-[65vw] bg-white text-[#1D1D1F] border border-black/[0.08] p-3 rounded-2xl shadow-xl text-xs font-semibold z-30">
-                            🛡️ {% trans "2-Year Official Replacement Warranty Included" %}
-                        </div>
-                    </div>
-
-                    <!-- Hotspot 2: Genuine Hardware Indicator -->
-                    <div class="absolute bottom-1/3 right-1/4 z-20">
-                        <button @click="activeHotspot = activeHotspot === 2 ? null : 2"
-                                class="w-8 h-8 rounded-full bg-white/95 border-2 border-[#111827] flex items-center justify-center text-[#111827] font-bold text-xs shadow-lg hover:scale-110 transition-transform focus:outline-none"
-                                title="Click for details">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-black/20 opacity-40"></span>
-                            <span>+</span>
-                        </button>
-                        <div x-show="activeHotspot === 2" x-cloak
-                             @click.outside="activeHotspot = null"
-                             x-transition:enter="transition ease-out duration-200"
-                             x-transition:enter-start="opacity-0 scale-90 translate-y-2"
-                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                             class="absolute bottom-10 ltr:right-0 rtl:left-0 sm:bottom-auto sm:top-0 sm:ltr:right-10 sm:rtl:left-10 w-44 sm:w-48 max-w-[65vw] bg-white text-[#1D1D1F] border border-black/[0.08] p-3 rounded-2xl shadow-xl text-xs font-semibold z-30">
-                            ⚡ {% trans "100% Authentic Factory Sealed Unit" %}
-                        </div>
-                    </div>
 
                     {% else %}
                     <div class="w-24 h-24 text-[#6E6E73]/50 flex items-center justify-center text-5xl">
@@ -95,18 +55,18 @@
                 {% if product.images.exists %}
                 <div class="flex items-center gap-3 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
                     {% if product.image %}
-                    <button @click="mainImage = '{{ product.image.url }}'"
+                    <button type="button" @click="mainImage = '{{ product.image.url }}'" aria-label="{% trans 'Show photo' %}"
                             :class="{'ring-2 ring-[#111827] border-transparent': mainImage === '{{ product.image.url }}', 'border-black/[0.08] opacity-60 hover:opacity-100': mainImage !== '{{ product.image.url }}'}"
                             class="relative flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden border bg-[#F5F5F7] p-1.5 transition-all duration-200 focus:outline-none shadow-sm">
-                        <img src="{{ product.image.url }}" class="w-full h-full object-contain" loading="lazy" decoding="async">
+                        <img src="{{ product.image.url }}" alt="" class="w-full h-full object-contain" loading="lazy" decoding="async">
                     </button>
                     {% endif %}
 
                     {% for img in product.images.all %}
-                    <button @click="mainImage = '{{ img.image.url }}'"
+                    <button type="button" @click="mainImage = '{{ img.image.url }}'" aria-label="{% trans 'Show photo' %}"
                             :class="{'ring-2 ring-[#111827] border-transparent': mainImage === '{{ img.image.url }}', 'border-black/[0.08] opacity-60 hover:opacity-100': mainImage !== '{{ img.image.url }}'}"
                             class="relative flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden border bg-[#F5F5F7] p-1.5 transition-all duration-200 focus:outline-none shadow-sm">
-                        <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-contain" loading="lazy" decoding="async">
+                        <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.display_name }}" class="w-full h-full object-contain" loading="lazy" decoding="async">
                     </button>
                     {% endfor %}
                 </div>
@@ -115,24 +75,24 @@
                 <!-- Visual Trust Guarantee Strip -->
                 <div class="mt-5 sm:mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                     <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="text-lg shrink-0">🔍</div>
+                        <div class="text-lg shrink-0">💵</div>
                         <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% trans "Open-Box Check" %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% trans "With courier before paying" %}</div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}أو بإنستاباي{% else %}Or pay by InstaPay{% endif %}</div>
                         </div>
                     </div>
                     <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="text-lg shrink-0">🛡️</div>
+                        <div class="text-lg shrink-0">📍</div>
                         <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% trans "2-Year Warranty" %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% trans "Official replacement" %}</div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع{% else %}3 Shops{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}مصر الجديدة والقاهرة الجديدة{% else %}Heliopolis and New Cairo{% endif %}</div>
                         </div>
                     </div>
                     <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
                         <div class="text-lg shrink-0">🚀</div>
                         <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% trans "Express Dispatch" %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% trans "Cairo & Giza 24-48h" %}</div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}شحن مجاني{% else %}Free Shipping{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}للطلبات من 5,000 ج.م{% else %}From EGP 5,000{% endif %}</div>
                         </div>
                     </div>
                 </div>
@@ -163,9 +123,9 @@
                         {% endif %}
 
                         {% if product.brand %}
-                        <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#111827] text-white">
+                        <a href="{{ product.brand.get_absolute_url }}" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#111827] text-white">
                             {{ product.brand.name }}
-                        </span>
+                        </a>
                         {% endif %}
 
                         {% if product.is_on_sale %}
@@ -178,7 +138,7 @@
                     <!-- Title & Wishlist -->
                     <div class="flex justify-between items-start gap-4">
                         <h1 class="text-2xl sm:text-4xl font-extrabold text-[#111827] leading-tight font-display tracking-tight">
-                            {{ product.name }}
+                            {{ product.display_name }}
                         </h1>
 
                         <div class="flex-shrink-0 pt-1">
@@ -206,12 +166,11 @@
                         {% if product.is_on_sale %}
                             <span class="text-base sm:text-xl font-medium text-[#6E6E73] line-through">{% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %} {{ product.price }}</span>
                         {% endif %}
-                        <span class="text-xs text-[#6E6E73] font-medium tracking-wide uppercase">{% trans "Tax Included" %}</span>
                     </div>
 
                     <!-- Countdown if on sale -->
                     {% if product.is_on_sale and product.sale_end %}
-                    <div x-data="countdown('{{ product.sale_end|date:'c' }}')" x-destroy="destroy()" class="mt-5 inline-flex items-center gap-3 border border-rose-200 bg-rose-50/80 rounded-2xl px-4 py-2 shadow-sm">
+                    <div x-data="countdown('{{ product.sale_end|date:'c' }}')" class="mt-5 inline-flex items-center gap-3 border border-rose-200 bg-rose-50/80 rounded-2xl px-4 py-2 shadow-sm">
                         <svg class="w-4 h-4 text-rose-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <div class="text-rose-700 text-xs font-mono font-bold tracking-wider uppercase">
                             <span>{% trans "Flash Deal Ends In:" %}</span>
@@ -231,7 +190,7 @@
                             {% if product.stock_quantity <= 8 %}
                             <div class="mt-3 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
                                 <div class="flex items-center justify-between text-xs font-bold text-amber-900 mb-1.5">
-                                    <span class="flex items-center gap-1.5 text-amber-700 animate-pulse">🔥 {% trans "High Demand: Almost sold out" %}</span>
+                                    <span class="flex items-center gap-1.5 text-amber-700 animate-pulse">{% trans "Almost sold out" %}</span>
                                     <span>{% trans "Only" %} {{ product.stock_quantity }} {% trans "units left" %}</span>
                                 </div>
                                 <div class="w-full h-2 bg-amber-200 rounded-full overflow-hidden">
@@ -282,7 +241,7 @@
 
                             <a href="{% url 'shop:product_battle' %}?a={{ product.id }}"
                                class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-full font-bold text-[#111827] bg-[#F5F5F7] hover:bg-[#E8E8ED] border border-black/[0.08] text-xs tracking-wider uppercase transition-all duration-200 shadow-sm">
-                                ⚔️ {% trans "Battle" %}
+                                {% trans "Compare" %}
                             </a>
                         </div>
 
@@ -303,49 +262,41 @@
                 </div>
 
                 <!-- ACT II: PRODUCT SPECS & NARRATIVE -->
-                {% if product.description %}
+                {% if product.display_description %}
                 <div class="scroll-reveal bg-white border border-black/[0.08] rounded-3xl p-5 sm:p-8 shadow-sm">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2">
-                        {% trans "Hardware Overview" %}
-                    </span>
-                    <h3 class="text-xl sm:text-2xl font-bold font-display text-[#111827] mb-4">
-                        {% trans "Engineered For Peak Performance" %}
-                    </h3>
+                    <h2 class="text-xl sm:text-2xl font-bold font-display text-[#111827] mb-4">
+                        {% if LANGUAGE_CODE == 'ar' %}وصف المنتج{% else %}Product description{% endif %}
+                    </h2>
                     <p class="text-[#6E6E73] leading-relaxed text-sm sm:text-base font-normal">
-                        {{ product.description|linebreaksbr }}
+                        {{ product.display_description|linebreaksbr }}
                     </p>
                 </div>
                 {% endif %}
 
                 <!-- ACT III: BENTO HARDWARE BENCHMARKS -->
                 <div class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="p-5 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="w-10 h-10 rounded-2xl bg-white border border-black/[0.08] text-[#111827] flex items-center justify-center text-base mb-3 font-bold">
-                            ⚡
-                        </div>
-                        <h4 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}منتج أصلي 100%{% else %}Authentic Seal{% endif %}</h4>
-                        <p class="text-xs text-[#6E6E73] leading-relaxed">
-                            {% if LANGUAGE_CODE == 'ar' %}مخزون الوكيل الرسمي المعتمد بأرقام تسلسلية موثقة.{% else %}Guaranteed genuine distributor inventory with verified serial numbers.{% endif %}
-                        </p>
-                    </div>
-
-                    <div class="p-5 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="w-10 h-10 rounded-2xl bg-white border border-black/[0.08] text-[#111827] flex items-center justify-center text-base mb-3 font-bold">
-                            🛡️
-                        </div>
-                        <h4 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}ضمان سنتين{% else %}2-Year Warranty{% endif %}</h4>
-                        <p class="text-xs text-[#6E6E73] leading-relaxed">
-                            {% if LANGUAGE_CODE == 'ar' %}استبدال رسمي معتمد ضد عيوب الصناعة والأعطال.{% else %}Official replacement against manufacturing defects and malfunctions.{% endif %}
-                        </p>
+                    <div class="sm:col-span-2 p-5 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
+                        <h2 class="text-base font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}زورنا في 3 فروع في القاهرة{% else %}Visit us at 3 shops in Cairo{% endif %}</h2>
+                        <ul class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            {% for branch in branches %}
+                            <li>
+                                <a href="{% url 'shop:branch_detail' branch.slug %}" class="press block h-full p-3.5 rounded-2xl bg-white border border-black/[0.08] hover:border-black/25">
+                                    <span class="block text-sm font-bold text-[#111827]">{{ branch.name }}</span>
+                                    <span class="block text-xs text-[#6E6E73] mt-0.5">{{ branch.area }}</span>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <p class="mt-3 text-xs text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}اسألنا على واتساب المنتج متوفر في أنهي فرع: {% else %}Ask us on WhatsApp which shop has this product: {% endif %}<a href="https://wa.me/201009019079" target="_blank" rel="noopener noreferrer" dir="ltr" class="font-semibold text-[#0066CC]">01009019079</a></p>
                     </div>
 
                     <div class="p-5 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
                         <div class="w-10 h-10 rounded-2xl bg-white border border-black/[0.08] text-[#111827] flex items-center justify-center text-base mb-3 font-bold">
                             🚚
                         </div>
-                        <h4 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}معاينة قبل الاستلام{% else %}Open-Box Delivery{% endif %}</h4>
+                        <h3 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</h3>
                         <p class="text-xs text-[#6E6E73] leading-relaxed">
-                            {% if LANGUAGE_CODE == 'ar' %}افحص سلامة الشحنة وجرب المنتج بنفسك قبل الدفع للمندوب.{% else %}Verify package integrity and test components before paying courier.{% endif %}
+                            {% if LANGUAGE_CODE == 'ar' %}ادفع كاش للمندوب، أو حوّل بإنستاباي.{% else %}Pay the courier in cash, or transfer by InstaPay.{% endif %}
                         </p>
                     </div>
 
@@ -353,9 +304,9 @@
                         <div class="w-10 h-10 rounded-2xl bg-white border border-black/[0.08] text-[#111827] flex items-center justify-center text-base mb-3 font-bold">
                             💬
                         </div>
-                        <h4 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}دعم فني 24/7{% else %}Tech Concierge 24/7{% endif %}</h4>
+                        <h3 class="text-sm font-bold text-[#111827] mb-1">{% if LANGUAGE_CODE == 'ar' %}اسألنا على واتساب{% else %}Ask Us on WhatsApp{% endif %}</h3>
                         <p class="text-xs text-[#6E6E73] leading-relaxed">
-                            {% if LANGUAGE_CODE == 'ar' %}مهندسون متخصصون عبر واتساب لمساعدتك في الإعداد والتوافق.{% else %}Specialized WhatsApp engineers ready to assist with setup & specs.{% endif %}
+                            {% if LANGUAGE_CODE == 'ar' %}ابعتلنا على 01009019079 لو عندك سؤال عن المنتج.{% else %}Message 01009019079 with any question about this product.{% endif %}
                         </p>
                     </div>
                 </div>
@@ -370,30 +321,13 @@
         <section class="scroll-reveal mt-24 pt-12 border-t border-black/[0.08]">
             <div class="flex items-center justify-between mb-8">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-1">
-                        {% if LANGUAGE_CODE == 'ar' %}تكامل الأجهزة{% else %}Ecosystem Synergy{% endif %}
-                    </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-[#111827]">
-                        {% trans "Frequently Paired Hardware" %}
+                        {% if LANGUAGE_CODE == 'ar' %}منتجات مشابهة{% else %}Related products{% endif %}
                     </h2>
                 </div>
             </div>
 
-            <div hx-get="{% url 'shop:product_recommender' product.id %}"
-                 hx-trigger="revealed"
-                 hx-swap="innerHTML transition:true"
-                 class="min-h-[200px]">
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-                    {% for _ in "123456" %}
-                    <div class="animate-pulse bg-white p-4 rounded-3xl border border-black/[0.08]">
-                        <div class="aspect-square rounded-2xl bg-[#F5F5F7] mb-3"></div>
-                        <div class="h-3 rounded-full bg-[#F5F5F7] mb-2 w-3/4"></div>
-                        <div class="h-3 rounded-full bg-[#F5F5F7] w-1/2"></div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
+            {% include "shop/product/partials/recommender.html" %}
         </section>
 
         <!-- ============================================================= -->
@@ -403,7 +337,7 @@
             <div class="flex items-center justify-between mb-8">
                 <div>
                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
-                        {% if LANGUAGE_CODE == 'ar' %}تجارب العملاء الموثقة{% else %}Verified Impressions{% endif %}
+                        {% if LANGUAGE_CODE == 'ar' %}آراء العملاء{% else %}Customer Impressions{% endif %}
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold font-display text-[#111827]">
                         {% trans "Customer Reviews & Ratings" %}
@@ -440,16 +374,21 @@
                                     <div class="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3 text-emerald-600 font-bold">
                                         ✓
                                     </div>
-                                    <h4 class="text-base font-bold text-[#111827] mb-1">{% trans "Review Submitted" %}</h4>
+                                    <h3 class="text-base font-bold text-[#111827] mb-1">{% trans "Review Submitted" %}</h3>
                                     <p class="text-[#6E6E73] text-xs">{% trans "You have already reviewed this product. Thank you!" %}</p>
+                                </div>
+                            {% elif not can_review %}
+                                <div class="text-center py-4">
+                                    <h3 class="text-base font-bold text-[#111827] mb-1">{% trans "Bought this product?" %}</h3>
+                                    <p class="text-[#6E6E73] text-xs">{% trans "Only customers who bought this product can review it." %}</p>
                                 </div>
                             {% else %}
                                 <h3 class="text-base font-bold text-[#111827] mb-3">{% trans "Write a Review" %}</h3>
                                 <form method="post" class="space-y-4">
                                     {% csrf_token %}
                                     <div>
-                                        <label class="block text-xs font-bold text-[#111827] mb-1">{% trans "Rating" %}</label>
-                                        <select name="rating" class="block w-full rounded-2xl border border-black/[0.1] text-xs p-3 bg-[#F5F5F7] focus:border-[#111827] focus:bg-white focus:outline-none" required>
+                                        <label for="id_rating" class="block text-xs font-bold text-[#111827] mb-1">{% trans "Rating" %}</label>
+                                        <select name="rating" id="id_rating" class="block w-full rounded-2xl border border-black/[0.1] text-xs p-3 bg-[#F5F5F7] focus:border-[#111827] focus:bg-white focus:outline-none" required>
                                             <option value="5">5 - {% trans "Excellent (Highly Recommended)" %}</option>
                                             <option value="4">4 - {% trans "Good" %}</option>
                                             <option value="3">3 - {% trans "Average" %}</option>
@@ -458,7 +397,7 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-bold text-[#111827] mb-1">{% trans "Your Feedback" %}</label>
+                                        <label for="id_content" class="block text-xs font-bold text-[#111827] mb-1">{% trans "Your Feedback" %}</label>
                                         {{ review_form.content }}
                                     </div>
                                     <button type="submit" class="w-full py-3 px-4 rounded-full font-bold text-xs text-white bg-[#111827] hover:bg-black transition-colors shadow-sm">
@@ -468,9 +407,9 @@
                             {% endif %}
                         {% else %}
                             <div class="text-center py-4">
-                                <h4 class="text-base font-bold text-[#111827] mb-1">{% trans "Share your thoughts" %}</h4>
-                                <p class="text-[#6E6E73] text-xs mb-4">{% trans "Sign in to write a review and share your experience with others." %}</p>
-                                <a href="{% url 'shop:login' %}?next={{ request.path }}" class="inline-flex w-full justify-center py-2.5 px-4 border border-black/[0.1] rounded-full text-xs font-bold text-[#111827] bg-[#F5F5F7] hover:bg-[#E8E8ED] transition-colors">
+                                <h3 class="text-base font-bold text-[#111827] mb-1">{% trans "Share your thoughts" %}</h3>
+                                <p class="text-[#6E6E73] text-xs mb-4">{% trans "Bought this product? Sign in to review it." %}</p>
+                                <a href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode }}" class="inline-flex w-full justify-center py-2.5 px-4 border border-black/[0.1] rounded-full text-xs font-bold text-[#111827] bg-[#F5F5F7] hover:bg-[#E8E8ED] transition-colors">
                                     {% trans "Sign In" %}
                                 </a>
                             </div>
@@ -492,7 +431,7 @@
                                         </div>
                                         <div>
                                             <div class="flex items-center gap-2">
-                                                <h4 class="font-bold text-[#111827] text-sm">{{ review.user.first_name|default:review.user.username }}</h4>
+                                                <h3 class="font-bold text-[#111827] text-sm">{{ review.user.first_name|default:review.user.username }}</h3>
                                                 {% if review.user.id in verified_user_ids %}
                                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                                                     ✓ {% trans "Verified Buyer" %}
@@ -520,7 +459,7 @@
                                 💬
                             </div>
                             <h3 class="text-base font-bold text-[#111827] mb-1">{% trans "No reviews yet" %}</h3>
-                            <p class="text-[#6E6E73] text-xs">{% trans "Be the first to review this product!" %}</p>
+                            <p class="text-[#6E6E73] text-xs">{% trans "Customers who bought this product can review it here." %}</p>
                         </div>
                     {% endif %}
                 </div>
@@ -568,6 +507,7 @@
       box-shadow: 0 0 0 2px rgb(15 23 42 / 0.1);
   }
 </style>
+{% endblock %}
 
 {% block extra_js %}
 <script>
@@ -632,5 +572,4 @@ document.addEventListener('alpine:init', () => {
     }
 })();
 </script>
-{% endblock %}
 {% endblock %}

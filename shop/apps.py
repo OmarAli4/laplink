@@ -6,7 +6,6 @@ class ShopConfig(AppConfig):
     name = 'shop'
 
     def ready(self):
-        try:
-            import shop.search.signals  # noqa
-        except Exception:
-            pass
+        import shop.logins  # noqa: F401
+        import shop.signals  # noqa: F401
+        import shop.search.signals  # noqa: F401

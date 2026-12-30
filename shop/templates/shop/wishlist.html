@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
                 <h1 class="text-3xl font-extrabold text-[#111827] tracking-tight font-display">{% trans "My Wishlist" %}</h1>
-                <p class="mt-2 text-sm text-[#6E6E73]">{% trans "Your saved premium items." %}</p>
+                <p class="mt-2 text-sm text-[#6E6E73]">{% trans "Your saved products." %}</p>
             </div>
             <a href="{% url 'shop:product_list' %}" class="text-sm font-bold text-[#0066CC] hover:text-[#004C99] uppercase tracking-wider transition-colors">
                 {% trans "Continue Shopping" %} {% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}
@@ -28,7 +28,7 @@
                         hx-target="#wishlist-item-{{ product.id }}"
                         hx-swap="outerHTML"
                         class="absolute top-3 ltr:right-3 rtl:left-3 z-20 w-8 h-8 bg-white/95 rounded-full flex items-center justify-center text-rose-600 hover:bg-rose-50 hover:text-rose-700 shadow-sm transition-colors border border-black/[0.08]"
-                        title="Remove from Wishlist">
+                        aria-label="{% trans 'Remove from wishlist' %}">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                     </svg>
@@ -41,7 +41,7 @@
                     </span>
                     {% endif %}
                     {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+                    <img src="{{ product.image.url }}" alt="{{ product.display_name }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                     {% else %}
                     <div class="w-full h-full flex items-center justify-center">
                         <svg class="w-12 h-12 text-[#6E6E73]/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,11 +54,11 @@
                 <a href="{{ product.get_absolute_url }}" class="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                     <div>
                         <h3 class="font-semibold text-xs sm:text-sm text-[#1D1D1F] group-hover:text-[#0066CC] transition-colors duration-200 line-clamp-2">
-                            {{ product.name }}
+                            {{ product.display_name }}
                         </h3>
-                        {% if product.description %}
+                        {% if product.display_description %}
                         <p class="hidden sm:block mt-1 text-xs text-[#6E6E73] line-clamp-2">
-                            {{ product.description|truncatewords:10 }}
+                            {{ product.display_description|truncatewords:10 }}
                         </p>
                         {% endif %}
 

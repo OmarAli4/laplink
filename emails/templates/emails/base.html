@@ -1,0 +1,37 @@
+{% load i18n %}{% get_current_language as LANG %}{% get_current_language_bidi as RTL %}<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lap Link</title>
+    <style>
+        body { font-family: Tahoma, 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f9fafb; color: #111827; line-height: 1.6; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; }
+        .header { background-color: #111827; color: #ffffff; padding: 32px 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; letter-spacing: 2px; }
+        .content { padding: 32px 30px; text-align: {% if RTL %}right{% else %}left{% endif %}; }
+        .greeting { font-size: 18px; font-weight: bold; margin-bottom: 12px; }
+        .box { background-color: #f3f4f6; border-radius: 12px; padding: 20px; margin: 24px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th { padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; font-size: 12px; color: #6b7280; }
+        td { padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+        .start { text-align: {% if RTL %}right{% else %}left{% endif %}; }
+        .end { text-align: {% if RTL %}left{% else %}right{% endif %}; white-space: nowrap; }
+        .total-row td { border-bottom: none; font-weight: bold; font-size: 18px; }
+        .btn { display: inline-block; background-color: #111827; color: #ffffff !important; padding: 14px 28px; text-decoration: none; border-radius: 999px; font-weight: bold; }
+        .footer { background-color: #f9fafb; padding: 24px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header"><h1>LAP LINK</h1></div>
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+        <div class="footer">
+            {% trans "3 shops in Cairo" %} &middot; WhatsApp <a href="https://wa.me/201009019079" dir="ltr">01009019079</a><br>
+            &copy; {% now "Y" %} Lap Link
+        </div>
+    </div>
+</body>
+</html>

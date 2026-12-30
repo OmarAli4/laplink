@@ -148,7 +148,7 @@ DEFAULT_TAXONOMY = {
             'slug': 'cables-adapters',
             'icon': '🔌',
             'order': 2,
-            'keywords': ['cable', 'lightning', 'micro usb', 'aux', 'otg', 'splitter', 'audiobridge', 'sn-87', 'sn-88', 'sn-89', 'sn-90', 'sn-121', 'sn-122', 'sn-123', 'sn-124', 'sn-133', 'sn-134', 'sn-135', 'sn-155', 'sn-202', 'ca-', 's-a9', 's-a42', 's-a60', 'sj663', 'sj525', 'sj661', 'sj696', 'كابل', 'وصلة'],
+            'keywords': ['cable', 'lightning', 'micro usb', 'aux', 'otg', 'splitter', 'audiobridge', 'sn-87', 'sn-88', 'sn-89', 'sn-90', 'sn-121', 'sn-122', 'sn-123', 'sn-124', 'sn-133', 'sn-134', 'sn-135', 'sn-155', 'sn-202', 'ca-', 's-a9', 's-a42', 's-a60', 'sj663', 'sj525', 'sj661', 'sj696', 'mcdodo ca', 'type-c to type-c', 'usb-a to usb-c', 'كابل', 'وصلة'],
         },
         {
             'name': 'Fast Chargers & GaN',
@@ -484,9 +484,7 @@ class Command(BaseCommand):
                         full_text += f" {spec.name} {spec.value}".lower()
                     assigned_sub = _classify_subcategory_in_text(full_text, matched_key, subcat_objs)
 
-                if not assigned_sub and subcat_objs:
-                    assigned_sub = subcat_objs[0][0]
-
+                # No match: keep what staff chose. Guessing put speakers and cables in Power Banks.
                 if assigned_sub and product.subcategory_id != assigned_sub.id:
                     product.subcategory = assigned_sub
                     product.save(update_fields=['subcategory'])

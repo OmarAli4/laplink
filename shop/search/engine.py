@@ -3,6 +3,7 @@ Smart Search Engine orchestration for LapLink.
 Handles in-memory indexing, Reciprocal Rank Fusion (RRF), category fallback, and caching.
 """
 import logging
+import uuid
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 
@@ -16,10 +17,11 @@ from .semantic import semantic_rank
 logger = logging.getLogger('shop.search')
 
 CACHE_KEY_INDEX = "search:index:v1"
+CACHE_KEY_VERSION = "search:index:version"
 CACHE_TIMEOUT = 3600  # 1 hour
 
 _LOCAL_INDEX: Optional[Dict[str, Any]] = None
-_LOCAL_VERSION: int = 0
+_LOCAL_VERSION: Optional[str] = None  # compared with the shared version on every search
 
 
 @dataclass
@@ -32,10 +34,10 @@ class SearchResult:
 
 def invalidate_cache():
     """Invalidates the in-memory and shared cache index."""
-    global _LOCAL_INDEX, _LOCAL_VERSION
+    global _LOCAL_INDEX
     _LOCAL_INDEX = None
-    _LOCAL_VERSION += 1
     cache.delete(CACHE_KEY_INDEX)
+    cache.set(CACHE_KEY_VERSION, uuid.uuid4().hex, timeout=None)  # tells the other processes to reload
 
 
 def _load_index() -> Dict[str, Any]:
@@ -43,9 +45,11 @@ def _load_index() -> Dict[str, Any]:
     Loads and parses product searchable documents into memory.
     Constructs per-field token sets, stems, and global vocabulary.
     """
-    global _LOCAL_INDEX
-    if _LOCAL_INDEX is not None:
+    global _LOCAL_INDEX, _LOCAL_VERSION
+    version = cache.get(CACHE_KEY_VERSION)
+    if _LOCAL_INDEX is not None and _LOCAL_VERSION == version:
         return _LOCAL_INDEX
+    _LOCAL_VERSION = version
 
     cached_data = cache.get(CACHE_KEY_INDEX)
     if cached_data is not None:

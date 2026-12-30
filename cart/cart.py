@@ -3,6 +3,9 @@ from django.conf import settings
 from shop.models import Product
 
 
+MAX_QUANTITY = 20  # per product
+
+
 class Cart:
     """
     Session-based shopping cart.
@@ -10,11 +13,8 @@ class Cart:
 
     def __init__(self, request):
         self.session = request.session
-        cart = self.session.get(settings.CART_SESSION_ID)
-        if not cart:
-            # Save an empty cart in the session
-            cart = self.session[settings.CART_SESSION_ID] = {}
-        self.cart = cart
+        # Don't store an empty cart: that would write a session row for every visitor and bot.
+        self.cart = self.session.get(settings.CART_SESSION_ID) or {}
 
     MAX_CART_ITEMS = 50  # Prevent session storage abuse
 
@@ -36,7 +36,8 @@ class Cart:
         return True
 
     def save(self):
-        """Mark the session as modified to ensure it gets saved."""
+        """Store the cart and mark the session as modified."""
+        self.session[settings.CART_SESSION_ID] = self.cart
         self.session.modified = True
 
     def remove(self, product):
@@ -65,6 +66,9 @@ class Cart:
                 del self.cart[pid]
                 modified = True
             else:
+                if self.cart[pid]['quantity'] > MAX_QUANTITY:  # saved before the limit existed
+                    self.cart[pid]['quantity'] = MAX_QUANTITY
+                    modified = True
                 live_price = str(product_map[pid].current_price)
                 if self.cart[pid].get('price') != live_price:
                     self.cart[pid]['price'] = live_price
@@ -100,11 +104,11 @@ class Cart:
     def get_total_price(self):
         self._sync_live_products()
         return sum(
-            Decimal(item['price']) * item['quantity']
-            for item in self.cart.values()
+            (Decimal(item['price']) * item['quantity'] for item in self.cart.values()),
+            Decimal('0.00'),
         )
 
     def clear(self):
         """Remove cart from session."""
-        del self.session[settings.CART_SESSION_ID]
-        self.save()
+        self.session.pop(settings.CART_SESSION_ID, None)
+        self.cart = {}

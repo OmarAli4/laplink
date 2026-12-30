@@ -36,8 +36,8 @@ class Command(BaseCommand):
         with open(fixture_file, 'r', encoding='utf-8') as f:
             dataset = json.load(f)
 
-        # 1. حفظ نسخة احتياطية حية من قاعدة بيانات السيرفر على وحدة التخزين الدائمة (media/backups) لمرة واحدة
-        backup_dir = os.path.join(getattr(settings, 'MEDIA_ROOT', settings.BASE_DIR), 'backups')
+        # 1. حفظ نسخة احتياطية حية من قاعدة بيانات السيرفر على وحدة التخزين الدائمة (خارج media العامة) لمرة واحدة
+        backup_dir = str(settings.BACKUP_DIR)
         os.makedirs(backup_dir, exist_ok=True)
         server_backup_csv = os.path.join(backup_dir, 'db_prices_snapshot_before_smart_pricing.csv')
 
@@ -101,7 +101,7 @@ class Command(BaseCommand):
                     should_update = (
                         force
                         or (rollback and (current_base == new_price or current_effective == new_price))
-                        or (not rollback and (current_base != target_price or current_base == old_price or current_effective == old_price))
+                        or (not rollback and current_base == old_price)
                     )
 
                     if should_update and (current_base != target_price or prod.sale_price is not None):

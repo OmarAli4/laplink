@@ -1,4 +1,5 @@
 from django.db.models import F
+from django.utils.translation import gettext as _
 
 
 class InventoryService:
@@ -20,8 +21,8 @@ class InventoryService:
         if not updated:
             from orders.services import InsufficientStockError
             raise InsufficientStockError(
-                f'Insufficient stock for "{product.name}". '
-                f'Only {product.stock_quantity} left.'
+                _('Only %(count)s of "%(name)s" left in stock. Please update your cart.')
+                % {'count': product.stock_quantity, 'name': product.display_name}
             )
         from inventory.signals import check_low_stock
         check_low_stock(sender=ProductModel, instance=product, created=False)

@@ -7,8 +7,8 @@
              isDragging: false,
              startX: 0,
              scrollLeft: 0,
-             canScrollLeft: false,
-             canScrollRight: true,
+             canGoPrev: false,
+             canGoNext: true,
              scrollProgress: 0,
              activeCategory: null,
              init() {
@@ -17,21 +17,14 @@
                  });
              },
              checkScroll() {
+                 // scrollLeft is negative in right-to-left pages, so measure the distance from the start
                  const el = this.$refs.slider;
                  if (!el) return;
                  const maxScroll = el.scrollWidth - el.clientWidth;
-                 const isRtl = document.dir === 'rtl' || document.documentElement.dir === 'rtl';
-
-                 if (isRtl) {
-                     const current = Math.abs(el.scrollLeft);
-                     this.canScrollLeft = current < maxScroll - 10;
-                     this.canScrollRight = current > 10;
-                     this.scrollProgress = maxScroll > 0 ? Math.min(100, Math.max(0, (current / maxScroll) * 100)) : 0;
-                 } else {
-                     this.canScrollLeft = el.scrollLeft > 10;
-                     this.canScrollRight = el.scrollLeft < maxScroll - 10;
-                     this.scrollProgress = maxScroll > 0 ? Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100)) : 0;
-                 }
+                 const moved = Math.abs(el.scrollLeft);
+                 this.canGoPrev = moved > 10;
+                 this.canGoNext = moved < maxScroll - 10;
+                 this.scrollProgress = maxScroll > 0 ? Math.min(100, (moved / maxScroll) * 100) : 0;
              },
              scroll(direction) {
                  const el = this.$refs.slider;
@@ -74,7 +67,7 @@
                         {% if LANGUAGE_CODE == 'ar' %}تصفح المنظومة{% else %}Ecosystem Catalog{% endif %}
                     </span>
                     <span class="text-xs font-semibold text-[#6E6E73]">
-                        {% if LANGUAGE_CODE == 'ar' %}تشكيلة أصلية ومعتمدة{% else %}Curated Departments{% endif %}
+                        {% if LANGUAGE_CODE == 'ar' %}كل الأقسام{% else %}Curated Departments{% endif %}
                     </span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-display text-[#111827]">
@@ -86,9 +79,9 @@
                 </h2>
                 <p class="text-xs sm:text-sm text-[#6E6E73] font-normal mt-1 max-w-xl leading-relaxed">
                     {% if LANGUAGE_CODE == 'ar' %}
-                        معدات أصلية، حلول طاقة سريعة، واكسسوارات احترافية متوافقة ومضمونة 100%.
+                        شنط، شواحن، كابلات، ماوس، راوترات، وتابلت رسم.
                     {% else %}
-                        Authentic hardware, high-speed GaN chargers, and pro studio gear tested for reliability.
+                        Bags, chargers, cables, mice, routers and drawing tablets.
                     {% endif %}
                 </p>
             </div>
@@ -104,10 +97,10 @@
                 <!-- Prev Button -->
                 <button type="button"
                         @click="scroll('prev')"
-                        :disabled="!canScrollLeft"
-                        :class="!canScrollLeft ? 'opacity-25 cursor-not-allowed' : 'hover:bg-[#F5F5F7] hover:scale-105 active:scale-95 text-[#111827] shadow-sm border-black/15'"
+                        :disabled="!canGoPrev"
+                        :class="!canGoPrev ? 'opacity-25 cursor-not-allowed' : 'hover:bg-[#F5F5F7] hover:scale-105 active:scale-95 text-[#111827] shadow-sm border-black/15'"
                         class="w-10 h-10 rounded-full border border-black/[0.08] bg-white flex items-center justify-center transition-all duration-200 focus:outline-none"
-                        aria-label="Previous categories">
+                        aria-label="{% trans 'Previous categories' %}">
                     <svg class="w-4 h-4 text-[#111827]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{% if LANGUAGE_CODE == 'ar' %}M9 5l7 7-7 7{% else %}M15 19l-7-7 7-7{% endif %}"/>
                     </svg>
@@ -116,10 +109,10 @@
                 <!-- Next Button -->
                 <button type="button"
                         @click="scroll('next')"
-                        :disabled="!canScrollRight"
-                        :class="!canScrollRight ? 'opacity-25 cursor-not-allowed' : 'hover:bg-[#F5F5F7] hover:scale-105 active:scale-95 text-[#111827] shadow-sm border-black/15'"
+                        :disabled="!canGoNext"
+                        :class="!canGoNext ? 'opacity-25 cursor-not-allowed' : 'hover:bg-[#F5F5F7] hover:scale-105 active:scale-95 text-[#111827] shadow-sm border-black/15'"
                         class="w-10 h-10 rounded-full border border-black/[0.08] bg-white flex items-center justify-center transition-all duration-200 focus:outline-none"
-                        aria-label="Next categories">
+                        aria-label="{% trans 'Next categories' %}">
                     <svg class="w-4 h-4 text-[#111827]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{% if LANGUAGE_CODE == 'ar' %}M15 19l-7-7 7-7{% else %}M9 5l7 7-7 7{% endif %}"/>
                     </svg>
@@ -132,7 +125,7 @@
 
             <!-- Subtle Side Vignette on Overflow -->
             <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-white to-transparent z-10 transition-opacity duration-300"
-                 :class="canScrollLeft ? 'opacity-100' : 'opacity-0'"></div>
+                 :class="(document.documentElement.dir === 'rtl' ? canGoNext : canGoPrev) ? 'opacity-100' : 'opacity-0'"></div>
 
             <!-- Scrollable Track -->
             <div x-ref="slider"
@@ -211,7 +204,7 @@
                 </a>
 
                 <!-- 4. كابلات ومحولات (Cables & Adapters) -->
-                <a href="{% url 'shop:product_list_by_category' 'mobile-accessories' %}?subcategory=cables-adapters"
+                <a href="{% url 'shop:product_list_by_subcategory' 'mobile-accessories' 'cables-adapters' %}"
                    @mouseenter="activeCategory = 'cables'" @mouseleave="activeCategory = null"
                    class="scroll-reveal delay-150 group flex-shrink-0 flex flex-col items-center text-center w-[98px] sm:w-[114px] lg:w-[124px] transition-all duration-300">
                     <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-[104px] md:h-[104px] rounded-3xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:bg-white group-hover:border-black/20 group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
@@ -230,7 +223,7 @@
                 </a>
 
                 <!-- 5. هابات وتوصيلات المكتب (Hubs & Docks) -->
-                <a href="{% url 'shop:product_list_by_category' 'Computer-accessories' %}?subcategory=hubs-adapters"
+                <a href="{% url 'shop:product_list_by_subcategory' 'Computer-accessories' 'hubs-adapters' %}"
                    @mouseenter="activeCategory = 'hubs'" @mouseleave="activeCategory = null"
                    class="scroll-reveal delay-200 group flex-shrink-0 flex flex-col items-center text-center w-[98px] sm:w-[114px] lg:w-[124px] transition-all duration-300">
                     <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-[104px] md:h-[104px] rounded-3xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:bg-white group-hover:border-black/20 group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
@@ -252,7 +245,7 @@
                 </a>
 
                 <!-- 6. سماعات الرأس (Over-Ear Headphones) -->
-                <a href="{% url 'shop:product_list_by_category' 'Computer-accessories' %}?subcategory=headsets"
+                <a href="{% url 'shop:product_list_by_subcategory' 'Computer-accessories' 'headsets' %}"
                    @mouseenter="activeCategory = 'headphones'" @mouseleave="activeCategory = null"
                    class="scroll-reveal delay-200 group flex-shrink-0 flex flex-col items-center text-center w-[98px] sm:w-[114px] lg:w-[124px] transition-all duration-300">
                     <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-[104px] md:h-[104px] rounded-3xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:bg-white group-hover:border-black/20 group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
@@ -274,7 +267,7 @@
                 </a>
 
                 <!-- 7. سماعات اير بودز (Wireless Earbuds) -->
-                <a href="{% url 'shop:product_list_by_category' 'mobile-accessories' %}?subcategory=wireless-mics-audio"
+                <a href="{% url 'shop:product_list_by_subcategory' 'mobile-accessories' 'wireless-mics-audio' %}"
                    @mouseenter="activeCategory = 'earbuds'" @mouseleave="activeCategory = null"
                    class="scroll-reveal delay-200 group flex-shrink-0 flex flex-col items-center text-center w-[98px] sm:w-[114px] lg:w-[124px] transition-all duration-300">
                     <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-[104px] md:h-[104px] rounded-3xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:bg-white group-hover:border-black/20 group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
@@ -359,7 +352,7 @@
                 </a>
 
                 <!-- 11. جيمبال ومعدات تصوير (Gimbals & Creator Gear) -->
-                <a href="{% url 'shop:product_list_by_category' 'mobile-accessories' %}?subcategory=content-creation"
+                <a href="{% url 'shop:product_list_by_subcategory' 'mobile-accessories' 'content-creation' %}"
                    @mouseenter="activeCategory = 'stands'" @mouseleave="activeCategory = null"
                    class="scroll-reveal delay-300 group flex-shrink-0 flex flex-col items-center text-center w-[98px] sm:w-[114px] lg:w-[124px] transition-all duration-300">
                     <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-[104px] md:h-[104px] rounded-3xl bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center p-2.5 transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1.5 group-hover:bg-white group-hover:border-black/20 group-hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)]">
@@ -384,7 +377,7 @@
 
             <!-- Subtle Right Vignette on Overflow -->
             <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-white to-transparent z-10 transition-opacity duration-300"
-                 :class="canScrollRight ? 'opacity-100' : 'opacity-0'"></div>
+                 :class="(document.documentElement.dir === 'rtl' ? canGoPrev : canGoNext) ? 'opacity-100' : 'opacity-0'"></div>
 
         </div>
 

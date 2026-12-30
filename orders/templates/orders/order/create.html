@@ -3,7 +3,7 @@
 {% load i18n %}
 
 {% block title %}{% if LANGUAGE_CODE == 'ar' %}إتمام الطلب والدفع{% else %}Checkout{% endif %} | Lap Link{% endblock %}
-{% block meta_description %}Complete your hardware order securely at Lap Link.{% endblock %}
+
 
 {% block content %}
 <div class="min-h-screen bg-[#F5F5F7] py-8 sm:py-12"
@@ -61,13 +61,20 @@
 
             {# ── Left Column: Checkout Form (7 Cols) ── #}
             <div class="lg:col-span-7 space-y-6">
-                <form method="post" enctype="multipart/form-data" id="checkout-form" class="space-y-6">
+                <form method="post" enctype="multipart/form-data" id="checkout-form" class="space-y-6"
+                      x-data="{ sending: false }" @submit="sending = true" @pageshow.window="sending = false">
                     {% csrf_token %}
+                    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
                     {% if express_product %}<input type="hidden" name="express_product_id" value="{{ express_product.id }}">{% endif %}
 
+                    {% if order_form.errors %}
+                    <p role="alert" id="form-errors" tabindex="-1" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-bold">
+                        {% if LANGUAGE_CODE == 'ar' %}الطلب لسه ماتأكدش. راجع الخانات اللي عليها علامة حمرا.{% else %}Your order is not placed yet. Please check the fields marked in red.{% endif %}
+                    </p>
+                    {% endif %}
                     {% if order_form.non_field_errors %}
                     <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-                        {{ order_form.non_field_errors }}
+                        {{ order_form.non_field_errors|striptags }}
                     </div>
                     {% endif %}
 
@@ -80,7 +87,7 @@
                                     {% if LANGUAGE_CODE == 'ar' %}بيانات المستلم والعنوان{% else %}Recipient & Delivery Address{% endif %}
                                 </h2>
                                 <p class="text-xs text-[#6E6E73]">
-                                    {% if LANGUAGE_CODE == 'ar' %}يتواصل معك المندوب هاتفياً قبل الوصول لتسليم ومعاينة الطلب{% else %}Courier will contact you on your mobile prior to arrival{% endif %}
+                                    {% if LANGUAGE_CODE == 'ar' %}يتواصل معك المندوب هاتفياً قبل الوصول لتسليم الطلب{% else %}Courier will contact you on your mobile prior to arrival{% endif %}
                                 </p>
                             </div>
                         </div>
@@ -93,13 +100,13 @@
                                 </label>
                                 <input type="text"
                                        name="first_name"
-                                       id="id_first_name"
+                                       id="id_first_name" autocomplete="name"{% if order_form.first_name.errors %} aria-invalid="true" aria-describedby="err_first_name"{% endif %}
                                        value="{{ order_form.first_name.value|default:'' }}"
                                        required
                                        placeholder="{% if LANGUAGE_CODE == 'ar' %}مثال: أحمد محمد علي{% else %}e.g. Ahmed Mohamed{% endif %}"
                                        class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border {% if order_form.first_name.errors %}border-rose-500{% else %}border-black/[0.1] focus:border-[#111827]{% endif %} text-[#111827] text-sm focus:bg-white focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
                                 {% if order_form.first_name.errors %}
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.first_name.errors.0 }}</p>
+                                <p id="err_first_name" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.first_name.errors.0 }}</p>
                                 {% endif %}
                             </div>
 
@@ -110,14 +117,14 @@
                                 </label>
                                 <input type="tel"
                                        name="phone"
-                                       id="id_phone"
+                                       id="id_phone" autocomplete="tel" inputmode="tel"{% if order_form.phone.errors %} aria-invalid="true" aria-describedby="err_phone"{% endif %}
                                        dir="ltr"
                                        value="{{ order_form.phone.value|default:'' }}"
                                        required
                                        placeholder="01012345678"
                                        class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border {% if order_form.phone.errors %}border-rose-500{% else %}border-black/[0.1] focus:border-[#111827]{% endif %} text-[#111827] text-sm font-mono focus:bg-white focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
                                 {% if order_form.phone.errors %}
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.phone.errors.0 }}</p>
+                                <p id="err_phone" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.phone.errors.0 }}</p>
                                 {% endif %}
                             </div>
 
@@ -128,13 +135,13 @@
                                 </label>
                                 <input type="email"
                                        name="email"
-                                       id="id_email"
+                                       id="id_email" autocomplete="email"{% if order_form.email.errors %} aria-invalid="true" aria-describedby="err_email"{% endif %}
                                        dir="ltr"
                                        value="{{ order_form.email.value|default:'' }}"
                                        placeholder="name@example.com"
                                        class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border {% if order_form.email.errors %}border-rose-500{% else %}border-black/[0.1] focus:border-[#111827]{% endif %} text-[#111827] text-sm focus:bg-white focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
                                 {% if order_form.email.errors %}
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.email.errors.0 }}</p>
+                                <p id="err_email" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.email.errors.0 }}</p>
                                 {% endif %}
                             </div>
 
@@ -144,7 +151,7 @@
                                     {% if LANGUAGE_CODE == 'ar' %}المحافظة{% else %}Governorate{% endif %} <span class="text-rose-600">*</span>
                                 </label>
                                 <select name="city"
-                                        id="id_city"
+                                        id="id_city"{% if order_form.city.errors %} aria-invalid="true" aria-describedby="err_city"{% endif %}
                                         required
                                         class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border {% if order_form.city.errors %}border-rose-500{% else %}border-black/[0.1] focus:border-[#111827]{% endif %} text-[#111827] text-sm focus:bg-white focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
                                     <option value="">{% if LANGUAGE_CODE == 'ar' %}— اختر المحافظة —{% else %}— Select Governorate —{% endif %}</option>
@@ -153,7 +160,7 @@
                                     {% endfor %}
                                 </select>
                                 {% if order_form.city.errors %}
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.city.errors.0 }}</p>
+                                <p id="err_city" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.city.errors.0 }}</p>
                                 {% endif %}
                             </div>
 
@@ -164,13 +171,13 @@
                                 </label>
                                 <input type="text"
                                        name="address"
-                                       id="id_address"
+                                       id="id_address" autocomplete="street-address"{% if order_form.address.errors %} aria-invalid="true" aria-describedby="err_address"{% endif %}
                                        value="{{ order_form.address.value|default:'' }}"
                                        required
                                        placeholder="{% if LANGUAGE_CODE == 'ar' %}مثال: مدينة نصر، شارع عباس العقاد، عمارة 15، الدور الرابع{% else %}e.g. Nasr City, Abbas El-Akkad St, Building 15, Floor 4{% endif %}"
                                        class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] border {% if order_form.address.errors %}border-rose-500{% else %}border-black/[0.1] focus:border-[#111827]{% endif %} text-[#111827] text-sm focus:bg-white focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
                                 {% if order_form.address.errors %}
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.address.errors.0 }}</p>
+                                <p id="err_address" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.address.errors.0 }}</p>
                                 {% endif %}
                             </div>
 
@@ -198,7 +205,7 @@
                                     {% if LANGUAGE_CODE == 'ar' %}اختر طريقة الدفع{% else %}Select Payment Method{% endif %}
                                 </h2>
                                 <p class="text-xs text-[#6E6E73]">
-                                    {% if LANGUAGE_CODE == 'ar' %}ادفع كاش عند الاستلام بعد المعاينة أو حول فوراً عبر تطبيق InstaPay{% else %}Pay cash on delivery or transfer instantly via InstaPay{% endif %}
+                                    {% if LANGUAGE_CODE == 'ar' %}ادفع كاش عند الاستلام أو حول فوراً عبر تطبيق InstaPay{% else %}Pay cash on delivery or transfer instantly via InstaPay{% endif %}
                                 </p>
                             </div>
                         </div>
@@ -208,7 +215,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {# Option 1: Cash on Delivery #}
                             <button type="button"
-                                    @click="paymentMethod = 'cod'"
+                                    @click="paymentMethod = 'cod'" :aria-pressed="paymentMethod === 'cod'"
                                     :class="paymentMethod === 'cod' ? 'border-[#111827] bg-[#F5F5F7] text-[#111827] shadow-sm' : 'border-black/[0.08] bg-white text-[#1D1D1F] hover:border-black/25'"
                                     class="p-4 rounded-2xl border-2 text-start transition-all duration-200 flex items-start gap-3.5">
                                 <div :class="paymentMethod === 'cod' ? 'bg-[#111827] text-white' : 'bg-[#F5F5F7] text-[#111827]'"
@@ -224,14 +231,14 @@
                                         </span>
                                     </div>
                                     <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">
-                                        {% if LANGUAGE_CODE == 'ar' %}ادفع نقداً للمندوب بعد فتح ومعاينة طلبك بنفسك{% else %}Inspect your order first, then pay cash to courier{% endif %}
+                                        {% if LANGUAGE_CODE == 'ar' %}ادفع نقداً للمندوب عند الاستلام{% else %}Pay the courier in cash on delivery{% endif %}
                                     </p>
                                 </div>
                             </button>
 
                             {# Option 2: InstaPay Instant Transfer #}
                             <button type="button"
-                                    @click="paymentMethod = 'instapay'"
+                                    @click="paymentMethod = 'instapay'" :aria-pressed="paymentMethod === 'instapay'"
                                     :class="paymentMethod === 'instapay' ? 'border-[#111827] bg-[#F5F5F7] text-[#111827] shadow-sm' : 'border-black/[0.08] bg-white text-[#1D1D1F] hover:border-black/25'"
                                     class="p-4 rounded-2xl border-2 text-start transition-all duration-200 flex items-start gap-3.5">
                                 <div :class="paymentMethod === 'instapay' ? 'bg-[#111827] text-white' : 'bg-[#F5F5F7] text-[#111827]'"
@@ -246,7 +253,7 @@
                                         </span>
                                     </div>
                                     <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">
-                                        {% if LANGUAGE_CODE == 'ar' %}تحويل بنكي لحظي على رقم {{ instapay_number }} بدون أي رسوم{% else %}Instant transfer to {{ instapay_number }} with 0% fees{% endif %}
+                                        {% if LANGUAGE_CODE == 'ar' %}تحويل لحظي على رقم {{ instapay_number }}{% else %}Instant transfer to {{ instapay_number }}{% endif %}
                                     </p>
                                 </div>
                             </button>
@@ -278,7 +285,7 @@
 
                                 <div class="sm:text-end bg-white px-4 py-2.5 rounded-xl border border-black/[0.08]">
                                     <span class="text-[11px] text-[#6E6E73] font-semibold block">{% if LANGUAGE_CODE == 'ar' %}المبلغ المطلوب تحويله (شامل الشحن):{% else %}Exact Amount to Transfer:{% endif %}</span>
-                                    <span class="text-lg font-extrabold text-[#111827] font-mono">{{ grand_total }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
+                                    <span class="text-lg font-extrabold text-[#111827] font-mono"><span id="total-transfer">{{ grand_total }}</span> {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
                                 </div>
                             </div>
 
@@ -290,8 +297,10 @@
                                     <input type="file"
                                            name="payment_proof"
                                            id="id_payment_proof"
-                                           accept="image/*"
+                                           accept="image/jpeg,image/png,image/webp"{% if order_form.payment_proof.errors %} aria-invalid="true"{% endif %} aria-describedby="proof_help"
                                            class="w-full text-xs text-[#6E6E73] ltr:file:mr-3 rtl:file:ml-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#111827] file:text-white hover:file:bg-black cursor-pointer bg-white rounded-xl border border-black/[0.08] p-1.5">
+                                    <p id="proof_help" class="mt-1 text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}صورة JPG أو PNG أو WebP{% else %}JPG, PNG or WebP image{% endif %}</p>
+                                    {% if order_form.payment_proof.errors %}<p role="alert" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.payment_proof.errors.0 }}</p>{% endif %}
                                 </div>
                                 <div>
                                     <label for="id_instapay_reference" class="block text-xs font-bold text-[#111827] mb-1">
@@ -303,20 +312,22 @@
                                            value="{{ order_form.instapay_reference.value|default:'' }}"
                                            placeholder="{% if LANGUAGE_CODE == 'ar' %}مثال: حولت من رقم 010... أو حساب باسم...{% else %}e.g. Sent from 010... or username@instapay{% endif %}"
                                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/[0.1] text-[#111827] text-xs focus:border-[#111827] focus:outline-none">
+                                    {% if order_form.instapay_reference.errors %}<p role="alert" class="mt-1 text-xs text-rose-600 font-semibold">{{ order_form.instapay_reference.errors.0 }}</p>{% endif %}
                                 </div>
                             </div>
                         </div>
 
                         {# ── Submit Order Button ── #}
                         <div class="mt-6 pt-4 border-t border-black/[0.06]">
-                            <button type="submit"
-                                    class="w-full py-4 px-6 rounded-full bg-[#111827] hover:bg-black text-white font-extrabold text-sm sm:text-base tracking-wide shadow-sm transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer">
+                            <button type="submit" :disabled="sending"
+                                    class="press disabled:opacity-60 w-full py-4 px-6 rounded-full bg-[#111827] hover:bg-black text-white font-extrabold text-sm sm:text-base tracking-wide shadow-sm transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span x-show="paymentMethod === 'cod'">
-                                    {% if LANGUAGE_CODE == 'ar' %}تأكيد الطلب الآن ({{ grand_total }} ج.م - الدفع عند الاستلام){% else %}Confirm Order ({{ grand_total }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %} - Cash on Delivery){% endif %}
+                                <span x-show="sending" x-cloak>{% if LANGUAGE_CODE == 'ar' %}جاري تأكيد الطلب...{% else %}Placing your order...{% endif %}</span>
+                                <span x-show="!sending && paymentMethod === 'cod'">
+                                    {% if LANGUAGE_CODE == 'ar' %}تأكيد الطلب الآن{% else %}Confirm Order{% endif %} (<span id="total-cod">{{ grand_total }}</span> {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %} – {% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %})
                                 </span>
-                                <span x-show="paymentMethod === 'instapay'" x-cloak>
-                                    {% if LANGUAGE_CODE == 'ar' %}تأكيد الطلب عبر InstaPay ({{ grand_total }} ج.م){% else %}Confirm InstaPay Order ({{ grand_total }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}){% endif %}
+                                <span x-show="!sending && paymentMethod === 'instapay'" x-cloak>
+                                    {% if LANGUAGE_CODE == 'ar' %}تأكيد الطلب عبر InstaPay{% else %}Confirm InstaPay Order{% endif %} (<span id="total-instapay">{{ grand_total }}</span> {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %})
                                 </span>
                             </button>
                         </div>
@@ -327,10 +338,10 @@
             {# ── Right Column: Order Summary & Coupon Sidebar (5 Cols) ── #}
             <div class="lg:col-span-5 space-y-5">
                 <div class="sticky top-24 bg-white rounded-3xl border border-black/[0.08] p-5 sm:p-7 shadow-sm">
-                    <h3 class="text-base font-extrabold text-[#111827] pb-4 border-b border-black/[0.06] flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-[#111827] pb-4 border-b border-black/[0.06] flex items-center justify-between">
                         <span>{% if LANGUAGE_CODE == 'ar' %}ملخص الطلب{% else %}Order Summary{% endif %}</span>
                         <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#111827]">{{ cart|length }} {% if LANGUAGE_CODE == 'ar' %}منتج{% else %}Items{% endif %}</span>
-                    </h3>
+                    </h2>
 
                     {# Cart Items List #}
                     <div class="divide-y divide-black/[0.06] max-h-80 overflow-y-auto ltr:pr-1 rtl:pl-1 my-4">
@@ -350,59 +361,17 @@
                         {% endfor %}
                     </div>
 
-                    {# Direct Coupon Form on Checkout #}
-                    <div class="pt-4 border-t border-black/[0.06]">
-                        <form action="{% url 'coupons:apply' %}" method="post" class="flex gap-2">
-                            {% csrf_token %}
-                            <input type="text"
-                                   name="code"
-                                   value="{{ coupon.code|default:'' }}"
-                                   placeholder="{% if LANGUAGE_CODE == 'ar' %}هل لديك كود خصم؟{% else %}Promo / Coupon Code{% endif %}"
-                                   class="flex-1 px-3.5 py-2 rounded-full bg-[#F5F5F7] border border-black/[0.1] text-xs text-[#111827] font-mono uppercase focus:bg-white focus:border-[#111827] focus:outline-none">
-                            <button type="submit" class="px-4 py-2 rounded-full bg-[#111827] hover:bg-black text-white text-xs font-bold transition-colors shrink-0">
-                                {% if LANGUAGE_CODE == 'ar' %}تطبيق{% else %}Apply{% endif %}
-                            </button>
-                        </form>
-                    </div>
-
-                    {# Cost Breakdown #}
-                    <div class="border-t border-black/[0.06] mt-5 pt-4 space-y-2.5 text-xs sm:text-sm">
-                        <div class="flex justify-between text-[#6E6E73]">
-                            <span>{% if LANGUAGE_CODE == 'ar' %}المجموع الفرعي للمنتجات{% else %}Items Subtotal{% endif %}</span>
-                            <span class="font-bold text-[#111827] font-mono">{{ cart.get_total_price }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
-                        </div>
-
-                        {% if coupon %}
-                        <div class="flex justify-between text-emerald-700 font-bold">
-                            <span>{% if LANGUAGE_CODE == 'ar' %}كود الخصم{% else %}Discount{% endif %} ({{ coupon.code }})</span>
-                            <span class="font-mono">-{{ discount_amount }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
-                        </div>
-                        {% endif %}
-
-                        <div class="flex justify-between text-[#6E6E73]">
-                            <span>{% if LANGUAGE_CODE == 'ar' %}مصاريف الشحن والتوصيل{% else %}Shipping & Delivery{% endif %}</span>
-                            {% if shipping_cost == 0 %}
-                            <span class="font-extrabold text-emerald-700">{% if LANGUAGE_CODE == 'ar' %}مجاني{% else %}FREE{% endif %}</span>
-                            {% else %}
-                            <span class="font-bold text-[#111827] font-mono">{{ shipping_cost }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
-                            {% endif %}
-                        </div>
-
-                        <div class="flex justify-between items-center pt-3 border-t border-black/[0.08]">
-                            <span class="text-sm sm:text-base font-extrabold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}الإجمالي النهائي{% else %}Grand Total{% endif %}</span>
-                            <span class="text-xl sm:text-2xl font-black text-[#111827] font-mono">{{ grand_total }} {% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
-                        </div>
-                    </div>
+                    {% include "orders/order/partials/summary.html" %}
 
                     {# Trust Badges #}
                     <div class="mt-6 pt-4 border-t border-black/[0.06] grid grid-cols-2 gap-2.5 text-[11px] text-[#1D1D1F] font-semibold">
                         <div class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F5F5F7]">
                             <svg class="w-4 h-4 text-[#111827] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                            <span>{% if LANGUAGE_CODE == 'ar' %}معاينة قبل الاستلام{% else %}Open-Box Inspection{% endif %}</span>
+                            <span>{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</span>
                         </div>
                         <div class="flex items-center gap-2 p-2.5 rounded-xl bg-[#F5F5F7]">
                             <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            <span>{% if LANGUAGE_CODE == 'ar' %}ضمان رسمي سنتين{% else %}2-Year Warranty{% endif %}</span>
+                            <span>{% if LANGUAGE_CODE == 'ar' %}3 فروع في القاهرة{% else %}3 Shops in Cairo{% endif %}</span>
                         </div>
                     </div>
                 </div>
@@ -411,4 +380,16 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if order_form.errors %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const target = document.querySelector('#checkout-form [aria-invalid]') || document.getElementById('form-errors');
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center' });
+    });
+</script>
+{% endif %}
 {% endblock %}

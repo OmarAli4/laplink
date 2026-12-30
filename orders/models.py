@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext as _
 from django.conf import settings
 from decimal import Decimal
 from django.core.validators import MinValueValidator
@@ -88,6 +89,16 @@ class Order(models.Model):
 
     def __str__(self):
         return f'Order {self.id}'
+
+    @property
+    def status_label(self):
+        """The status in the customer's language. A cash order isn't waiting for a payment."""
+        if self.status == 'pending' and self.payment_method == 'cod':
+            return _('Awaiting confirmation')
+        return {
+            'pending': _('Pending Payment'), 'processing': _('Processing'), 'shipped': _('Shipped'),
+            'delivered': _('Delivered'), 'cancelled': _('Cancelled'),
+        }[self.status]
 
     @property
     def full_name(self):

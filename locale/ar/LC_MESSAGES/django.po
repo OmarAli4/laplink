@@ -1415,3 +1415,394 @@ msgstr "متابعة مستمرة على مدار الساعة لمخزون ال
 
 msgid "We set out to build the world's most advanced, intelligent tech store. Where extreme performance meets seamless automation."
 msgstr "انطلقنا لبناء المتجر التقني الأكثر تطوراً وذكاءً، حيث يلتقي الأداء الفائق مع سرعة وسهولة التسوق."
+
+msgid "\"%(name)s\" added to cart!"
+msgstr "تمت إضافة \"%(name)s\" إلى السلة"
+
+msgid "\"%(name)s\" added to your wishlist."
+msgstr "تمت إضافة \"%(name)s\" إلى المفضلة."
+
+msgid "\"%(name)s\" removed from your wishlist."
+msgstr "تم حذف \"%(name)s\" من المفضلة."
+
+msgid "%(amount)s EGP off"
+msgstr "خصم %(amount)s ج.م"
+
+msgid "%(pct)s%% off"
+msgstr "خصم %(pct)s%%"
+
+msgid "3 shops in Cairo"
+msgstr "3 فروع في القاهرة"
+
+msgid "JUDGE'S OFFICIAL WINNER"
+msgstr "الفائز الرسمي"
+
+msgid "AI can make mistakes. Check the product pages before you buy."
+msgstr "الذكاء الاصطناعي ممكن يغلط. راجع صفحة المنتج قبل ما تشتري."
+
+msgid "Add EGP %(amount)s more for free shipping."
+msgstr "أضف منتجات بقيمة %(amount)s ج.م كمان والشحن يبقى مجاني."
+
+msgid "Add to wishlist"
+msgstr "أضف إلى المفضلة"
+
+msgid "All your orders in one place"
+msgstr "كل طلباتك في مكان واحد"
+
+msgid "Almost sold out"
+msgstr "الكمية قربت تخلص"
+
+msgid "An account with this email already exists. Sign in or reset your password."
+msgstr "يوجد حساب بهذا البريد بالفعل. سجّل الدخول أو غيّر كلمة المرور."
+
+msgid "Announcements"
+msgstr "الإعلانات"
+
+msgid "Ask us on WhatsApp"
+msgstr "اسألنا على واتساب"
+
+msgid "Awaiting confirmation"
+msgstr "في انتظار التأكيد"
+
+msgid "Back to the home page"
+msgstr "العودة للصفحة الرئيسية"
+
+msgid "Banner"
+msgstr "بانر"
+
+msgid "Bought this product?"
+msgstr "اشتريت المنتج ده؟"
+
+msgid "Bought this product? Sign in to review it."
+msgstr "اشتريت المنتج ده؟ سجّل الدخول علشان تقيّمه."
+
+msgid "Branches?"
+msgstr "الفروع؟"
+
+msgid "Cannot add. Only %(count)s left in stock."
+msgstr "لا يمكن الإضافة. المتبقي في المخزون %(count)s فقط."
+
+msgid "Check your email"
+msgstr "راجع بريدك الإلكتروني"
+
+msgid "Choose a new password."
+msgstr "اختر كلمة مرور جديدة."
+
+msgid "Choose a quantity between 1 and %(count)s."
+msgstr "اختر كمية من 1 إلى %(count)s."
+
+msgid "Close announcements"
+msgstr "إغلاق الإعلانات"
+
+msgid "Coupon \"%(code)s\" applied — %(perk)s!"
+msgstr "تم تطبيق الكوبون \"%(code)s\" — %(perk)s!"
+
+msgid "Courier"
+msgstr "شركة الشحن"
+
+msgid "Customers who bought this product can review it here."
+msgstr "العملاء اللي اشتروا المنتج يقدروا يقيّموه هنا."
+
+msgid "Directions"
+msgstr "الاتجاهات"
+
+msgid "Discount code"
+msgstr "كود خصم"
+
+msgid "Enter a valid 11-digit Egyptian mobile number, like 01012345678."
+msgstr "يرجى إدخال رقم موبايل مصري صحيح مكون من 11 رقم (مثال: 01012345678)."
+
+msgid "Enter the email of your account and we will send you a link."
+msgstr "اكتب بريد حسابك وهنبعتلك رابط."
+
+msgid "Enter your order number and the mobile number you ordered with."
+msgstr "اكتب رقم الطلب ورقم الموبايل اللي طلبت بيه."
+
+msgid "First product"
+msgstr "المنتج الأول"
+
+msgid "Forgot your password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "Free"
+msgstr "مجاني"
+
+msgid "Hi! What would you like to know?"
+msgstr "أهلاً! تحب تعرف إيه؟"
+
+msgid "Hide the helper"
+msgstr "إخفاء المساعد"
+
+msgid "If an account uses this email, a link to choose a new password is on its way. Check your spam folder too."
+msgstr "لو البريد ده عليه حساب، هيوصلك رابط لاختيار كلمة مرور جديدة. راجع مجلد الرسائل غير المرغوبة كمان."
+
+msgid "If it wasn't you, ignore this email. Your password stays the same."
+msgstr "لو مش انت اللي طلبت، تجاهل الرسالة. كلمة المرور مش هتتغير."
+
+msgid "Invalid or expired coupon code."
+msgstr "كود الخصم غير صحيح أو انتهت صلاحيته."
+
+msgid "It takes a minute."
+msgstr "مش هياخد أكتر من دقيقة."
+
+msgid "Loading"
+msgstr "جاري التحميل"
+
+msgid "Map"
+msgstr "الخريطة"
+
+msgid "Maximum cart limit (50 items) reached."
+msgstr "وصلت للحد الأقصى للسلة (50 منتج)."
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Mobile number"
+msgstr "رقم الموبايل"
+
+msgid "Next categories"
+msgstr "الأقسام التالية"
+
+msgid "Only %(count)s of \"%(name)s\" left in stock. Please update your cart."
+msgstr "المتبقي من \"%(name)s\" هو %(count)s فقط. من فضلك عدّل السلة."
+
+msgid "Only customers who bought this product can review it."
+msgstr "التقييم متاح للعملاء اللي اشتروا المنتج فقط."
+
+msgid "Opening hours"
+msgstr "مواعيد العمل"
+
+msgid "Order number"
+msgstr "رقم الطلب"
+
+msgid "Order status"
+msgstr "حالة الطلب"
+
+msgid "Our other shops"
+msgstr "فروعنا التانية"
+
+msgid "Password changed"
+msgstr "تم تغيير كلمة المرور"
+
+msgid "Pause announcements"
+msgstr "إيقاف حركة الإعلانات"
+
+msgid "Pause banners"
+msgstr "إيقاف حركة البانرات"
+
+msgid "Pending Payment"
+msgstr "في انتظار الدفع"
+
+msgid "Play announcements"
+msgstr "تشغيل حركة الإعلانات"
+
+msgid "Preparing your order"
+msgstr "تجهيز الطلب"
+
+msgid "Previous categories"
+msgstr "الأقسام السابقة"
+
+msgid "Remove from wishlist"
+msgstr "حذف من المفضلة"
+
+msgid "Reset links work once and expire. Ask for a new one."
+msgstr "الرابط بيشتغل مرة واحدة ولمدة محددة. اطلب رابط جديد."
+
+msgid "Reset your Lap Link password"
+msgstr "تغيير كلمة مرور Lap Link"
+
+msgid "Reset your password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Save new password"
+msgstr "حفظ كلمة المرور"
+
+msgid "Save products to your wishlist and follow your orders."
+msgstr "احفظ المنتجات في المفضلة وتابع طلباتك."
+
+msgid "Second product"
+msgstr "المنتج الثاني"
+
+msgid "Send a new link"
+msgstr "إرسال رابط جديد"
+
+msgid "Send the link"
+msgstr "إرسال الرابط"
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Shipping is EGP 120, and free on orders from EGP 5,000."
+msgstr "الشحن 120 ج.م، ومجاني للطلبات من 5,000 ج.م."
+
+msgid "Shop faster next time."
+msgstr "اشتري أسرع المرة الجاية."
+
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+msgid "Show photo"
+msgstr "عرض الصورة"
+
+msgid "Someone asked for a new password for your Lap Link account. Open this link to choose one:"
+msgstr "وصلنا طلب لتغيير كلمة مرور حسابك على Lap Link. افتح الرابط لاختيار كلمة مرور جديدة:"
+
+msgid "Store helper"
+msgstr "مساعد المتجر"
+
+msgid "The AI assistant is unavailable right now. Please try again shortly."
+msgstr "المساعد الذكي غير متاح حالياً. حاول مرة أخرى بعد قليل."
+
+msgid "This coupon has reached its usage limit."
+msgstr "الكوبون وصل للحد الأقصى للاستخدام."
+
+msgid "This link no longer works"
+msgstr "الرابط لم يعد يعمل"
+
+msgid "This order was cancelled. If you did not ask for that, message us on WhatsApp."
+msgstr "الطلب ده اتلغى. لو مش انت اللي طلبت الإلغاء، كلمنا على واتساب."
+
+msgid "Too many AI requests. Please wait a moment."
+msgstr "طلبات كتير للمساعد الذكي. استنى شوية وحاول تاني."
+
+msgid "Too many attempts. Please wait 15 minutes and try again."
+msgstr "محاولات كتير. استنى 15 دقيقة وحاول تاني."
+
+msgid "Too many attempts. Please wait an hour and try again."
+msgstr "محاولات كتير. استنى ساعة وحاول تاني."
+
+msgid "Too many wrong attempts. Please wait 15 minutes and try again."
+msgstr "محاولات غلط كتير. استنى 15 دقيقة وحاول تاني."
+
+msgid "Track your order"
+msgstr "تتبع طلبك"
+
+msgid "Track your orders"
+msgstr "تابع طلباتك"
+
+msgid "Tracking number"
+msgstr "رقم التتبع"
+
+msgid "Use code %(code)s at checkout"
+msgstr "استخدم كود %(code)s عند الدفع"
+
+msgid "Use code %(code)s for a discount on your order"
+msgstr "استخدم كود %(code)s واحصل على خصم على طلبك"
+
+msgid "Username:"
+msgstr "اسم المستخدم:"
+
+msgid "We could not find an order with this number and phone."
+msgstr "مالقيناش طلب بالرقم ده ورقم الموبايل ده."
+
+msgid "We couldn’t find this page."
+msgstr "الصفحة دي مش موجودة."
+
+msgid "Wishlist"
+msgstr "المفضلة"
+
+msgid "You can order up to %(count)s of each product."
+msgstr "أقصى كمية من كل منتج هي %(count)s."
+
+msgid "You can sign in with your new password now."
+msgstr "تقدر تسجل الدخول بكلمة المرور الجديدة دلوقتي."
+
+msgid "Your account"
+msgstr "حسابك"
+
+msgid "Your order could not be confirmed. Please try again."
+msgstr "لم يتم تأكيد الطلب. حاول مرة أخرى."
+
+msgid "Your saved products."
+msgstr "المنتجات اللي حفظتها."
+
+msgid "The AI assistant is busy right now. These are the closest matches from our search."
+msgstr "المساعد الذكي مشغول دلوقتي. دي أقرب النتايج من البحث."
+
+msgid "We couldn't find a match in stock. Try other words."
+msgstr "مالقيناش حاجة مطابقة متوفرة. جرّب كلمات تانية."
+
+#, python-format
+msgid "Nothing in stock for that is within %(budget)s. The cheapest close option costs %(price)s."
+msgstr "مفيش حاجة متوفرة لطلبك في حدود %(budget)s. أرخص اختيار قريب بـ %(price)s."
+
+msgid "Search results"
+msgstr "نتائج البحث"
+
+msgid "Compare Products"
+msgstr "قارن المنتجات"
+
+msgid "Side by side"
+msgstr "جنب بعض"
+
+msgid "Pick two products from the same category and see how they differ."
+msgstr "اختار منتجين من نفس القسم وشوف الفرق بينهم."
+
+msgid "First product:"
+msgstr "المنتج الأول:"
+
+msgid "Second product:"
+msgstr "المنتج التاني:"
+
+msgid "AI Comparison"
+msgstr "مقارنة الذكاء الاصطناعي"
+
+msgid "A quick side-by-side look"
+msgstr "نظرة سريعة على الاتنين"
+
+msgid "Compare Again"
+msgstr "قارن تاني"
+
+msgid "Our Pick"
+msgstr "ترشيحنا"
+
+msgid "Compare"
+msgstr "قارن"
+
+msgid "EGP"
+msgstr "ج.م"
+
+msgid "Hi %(name)s,"
+msgstr "أهلاً %(name)s،"
+
+msgid "Thank you for your order. We will let you know when it ships."
+msgstr "شكراً على طلبك. هنبلغك أول ما يتشحن."
+
+msgid "Any question about your order? Message us on WhatsApp."
+msgstr "عندك سؤال عن طلبك؟ ابعتلنا على واتساب."
+
+msgid "Welcome, %(name)s!"
+msgstr "أهلاً %(name)s!"
+
+msgid "Your Lap Link account is ready."
+msgstr "حسابك على Lap Link جاهز."
+
+msgid "Save products to your wishlist"
+msgstr "احفظ المنتجات في المفضلة"
+
+msgid "Review the products you buy"
+msgstr "قيّم المنتجات اللي بتشتريها"
+
+msgid "Your Lap Link order #%(id)s"
+msgstr "طلبك من Lap Link رقم #%(id)s"
+
+msgid "Welcome to Lap Link"
+msgstr "أهلاً بيك في Lap Link"
+
+msgid "We are preparing your order #%(id)s"
+msgstr "بنجهز طلبك رقم #%(id)s"
+
+msgid "Your order #%(id)s is on its way"
+msgstr "طلبك رقم #%(id)s في الطريق"
+
+msgid "Your order #%(id)s was delivered"
+msgstr "تم توصيل طلبك رقم #%(id)s"
+
+msgid "Your order #%(id)s was cancelled"
+msgstr "تم إلغاء طلبك رقم #%(id)s"
+
+msgid "Discount"
+msgstr "الخصم"
+
+msgid "Order #%(number)s"
+msgstr "طلب رقم #%(number)s"

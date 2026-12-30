@@ -1,0 +1,24 @@
+{# Three large shop cards. The card opens the shop's page; the button opens Google Maps. #}
+{% load i18n %}
+<ul class="grid grid-cols-1 {% if branches|length == 2 %}md:grid-cols-2{% else %}md:grid-cols-3{% endif %} gap-3 sm:gap-4 list-none p-0 m-0">
+    {% for branch in branches %}
+    <li class="press group relative flex md:flex-col items-center md:items-stretch gap-4 md:gap-6 rounded-3xl bg-white border border-black/[0.08] hover:border-black/25 p-4 sm:p-6 shadow-sm hover:shadow-[0_16px_36px_rgba(0,0,0,0.07)] transition-[box-shadow,border-color,transform] duration-200">
+        <span aria-hidden="true" class="flex items-center justify-center w-11 h-11 rounded-2xl bg-[#111827] text-white shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="1.8"/></svg>
+        </span>
+        <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold text-[#6E6E73]">{{ branch.area }}</p>
+            <h3 class="mt-0.5 text-lg sm:text-2xl font-extrabold font-display text-[#111827] tracking-tight leading-tight">
+                <a href="{% url 'shop:branch_detail' branch.slug %}" class="after:absolute after:inset-0 after:rounded-3xl">{{ branch.name }}</a>
+            </h3>
+            {% if branch.street %}<p class="hidden md:block mt-2 text-sm text-[#6E6E73] leading-relaxed">{{ branch.street }}</p>{% endif %}
+        </div>
+        <a href="{{ branch.maps_url }}" target="_blank" rel="noopener noreferrer"
+           aria-label="{% trans 'Directions' %}: {{ branch.name }}"
+           class="relative z-10 md:self-start inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F5F5F7] group-hover:bg-[#111827] group-hover:text-white text-[#111827] text-xs sm:text-sm font-bold transition-colors duration-200 shrink-0">
+            {% trans "Directions" %}
+            <svg aria-hidden="true" class="w-3.5 h-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

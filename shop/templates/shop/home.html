@@ -2,12 +2,10 @@
 {% load static %}
 {% load i18n %}
 
-{% block title %}Lap Link | {% trans "Elite Tech Hardware & Lifestyle Gear" %}{% endblock %}
-
 {% block content %}
-<!-- Include Swiper.js for Banners -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<!-- Swiper.js for the banners -->
+<link rel="stylesheet" href="{% static 'shop/vendor/swiper-bundle.min.css' %}">
+<script src="{% static 'shop/vendor/swiper-bundle.min.js' %}"></script>
 
 <div class="relative w-full bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white"
      x-data="{ activeTab: 'featured' }">
@@ -17,10 +15,16 @@
     <!-- ================================================================= -->
     <section class="relative z-30 pt-5 pb-4 bg-[#F5F5F7] border-b border-black/[0.08]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="mb-3 text-center text-lg sm:text-2xl font-extrabold font-display text-[#111827] tracking-tight">{{ page_h1 }}</h1>
+            <a href="#branches" class="press mx-auto mb-4 flex w-fit items-center gap-2 px-4 py-2 rounded-full bg-white border border-black/[0.08] hover:border-black/25 text-xs sm:text-sm font-semibold text-[#111827] shadow-sm">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="1.8"/></svg>
+                <span>{% if LANGUAGE_CODE == 'ar' %}3 فروع: مصر الجديدة والقاهرة الجديدة{% else %}3 shops: Heliopolis and New Cairo{% endif %}</span>
+            </a>
             <form action="{% url 'shop:product_list' %}" method="get" class="relative" x-data="{ openDropdown: false }" @click.away="openDropdown = false">
                 <div class="relative flex items-center">
-                    <input type="text"
+                    <input type="search"
                            name="q"
+                           aria-label="{% trans 'Search' %}"
                            autocomplete="off"
                            @focus="openDropdown = true"
                            @input="openDropdown = true"
@@ -52,7 +56,7 @@
                 {% for item in quick_searches %}
                 <a href="{% if item.url %}{{ item.url }}{% else %}{% url 'shop:product_list' %}?q={{ item.query|urlencode }}{% endif %}"
                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white hover:bg-[#E8E8ED] text-[#1D1D1F] hover:text-black border border-black/[0.08] hover:border-black/25 text-xs font-semibold whitespace-nowrap transition-all duration-200 shadow-sm shrink-0 group">
-                    <img src="{% static item.image %}" alt="{{ item.label_en }}" class="w-4 h-4 object-contain shrink-0 group-hover:scale-110 transition-transform">
+                    <img src="{% static item.image %}" alt="" class="w-4 h-4 object-contain shrink-0 group-hover:scale-110 transition-transform">
                     <span>{% if LANGUAGE_CODE == 'ar' %}{{ item.label_ar }}{% else %}{{ item.label_en }}{% endif %}</span>
                 </a>
                 {% endfor %}
@@ -66,6 +70,19 @@
     {% include 'shop/partials/category_carousel.html' %}
 
     <!-- ================================================================= -->
+    <!-- OUR THREE SHOPS                                                   -->
+    <!-- ================================================================= -->
+    <section id="branches" class="relative z-10 py-8 sm:py-14 bg-[#F5F5F7] border-b border-black/[0.08]" aria-labelledby="branches-title">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-5 sm:mb-8">
+                <h2 id="branches-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight font-display text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع في القاهرة.{% else %}3 shops in Cairo.{% endif %}</h2>
+                <p class="mt-2 text-sm sm:text-lg text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}زورنا في مصر الجديدة أو القاهرة الجديدة.{% else %}Visit us in Heliopolis or New Cairo.{% endif %}</p>
+            </div>
+            {% include "shop/partials/branch_cards.html" %}
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
     <!-- SECTION 3: SHOP BY BRAND STRIP (OFFICIAL VECTOR LOGOS, NO LETTERS)-->
     <!-- ================================================================= -->
     {% if brands %}
@@ -75,9 +92,8 @@
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#111827]"></span>
                     <h2 class="text-sm sm:text-base font-extrabold font-display text-[#111827] tracking-tight">
-                        {% if LANGUAGE_CODE == 'ar' %}تسوق حسب الماركة العالمية{% else %}Shop by Authorized Brand{% endif %}
+                        {% if LANGUAGE_CODE == 'ar' %}تسوق حسب الماركة{% else %}Shop by Brand{% endif %}
                     </h2>
-                    <span class="hidden sm:inline text-xs font-medium text-[#6E6E73]">| {% if LANGUAGE_CODE == 'ar' %}موزع معتمد وضمان رسمي سنتين{% else %}Official hardware & pro warranty{% endif %}</span>
                 </div>
                 <a href="{% url 'shop:product_list' %}" class="inline-flex items-center gap-1 text-xs font-bold text-[#0066CC] hover:text-[#004C99] transition-colors">
                     <span>{% if LANGUAGE_CODE == 'ar' %}كل الماركات{% else %}All Brands{% endif %}</span>
@@ -88,7 +104,7 @@
             <!-- Brands Horizontal Carousel -->
             <div class="flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth pb-1.5 pt-0.5">
                 {% for brand in brands %}
-                <a href="{% url 'shop:product_list' %}?brand={{ brand.slug }}"
+                <a href="{{ brand.get_absolute_url }}"
                    class="group flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white border border-black/[0.08] hover:border-black/25 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm">
                     <div class="w-10 h-6 sm:w-12 sm:h-7 flex items-center justify-center p-0.5 bg-[#F5F5F7] rounded-lg border border-black/[0.06] group-hover:scale-105 transition-transform duration-200 shrink-0">
                         <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="max-w-full max-h-full object-contain filter group-hover:brightness-105" loading="lazy">
@@ -159,7 +175,7 @@
                                 </div>
                                 <!-- Slide 3: Fast Charging -->
                                 <div class="swiper-slide relative h-full w-full bg-white overflow-hidden">
-                                    <a href="{% url 'shop:product_list_by_category' 'mobile-accessories' %}?subcategory=chargers-gan" class="block w-full h-full relative group">
+                                    <a href="{% url 'shop:product_list_by_subcategory' 'mobile-accessories' 'chargers-gan' %}" class="block w-full h-full relative group">
                                         <picture>
                                             <source srcset="{% static 'img/banners/banner_mobile.webp' %}" type="image/webp">
                                             <img src="{% static 'img/banners/banner_mobile.jpg' %}" alt="Fast Charging & Mobile Accessories" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async">
@@ -178,6 +194,10 @@
                         <div class="swiper-button-next !hidden sm:!flex !text-black drop-shadow-md"></div>
                         <div class="swiper-button-prev !hidden sm:!flex !text-black drop-shadow-md"></div>
                     </div>
+                    <button type="button" id="banner-pause" aria-pressed="false" aria-label="{% trans 'Pause banners' %}"
+                            class="press absolute top-3 ltr:right-3 rtl:left-3 z-10 w-9 h-9 rounded-full bg-white/95 border border-black/[0.08] shadow-sm flex items-center justify-center text-[#111827]">
+                        <svg aria-hidden="true" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -188,8 +208,8 @@
                         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </div>
                     <div>
-                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}معاينة قبل الاستلام{% else %}Open-Box Inspection{% endif %}</h3>
-                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}افحص طلبك مع المندوب قبل الدفع{% else %}Inspect before paying{% endif %}</p>
+                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</h3>
+                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}أو ادفع بإنستاباي{% else %}Or pay by InstaPay{% endif %}</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-start gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
@@ -197,8 +217,8 @@
                         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     </div>
                     <div>
-                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}ضمان رسمي سنتين{% else %}2-Year Warranty{% endif %}</h3>
-                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}منتجات أصلية مضمونة 100%{% else %}100% Genuine hardware{% endif %}</p>
+                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع في القاهرة{% else %}3 Shops in Cairo{% endif %}</h3>
+                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}مصر الجديدة والقاهرة الجديدة{% else %}Heliopolis and New Cairo{% endif %}</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-start gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
@@ -206,8 +226,8 @@
                         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <div>
-                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}شحن سريع{% else %}Express Dispatch{% endif %}</h3>
-                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}توصيل سريع للقاهرة والجيزة{% else %}Fast Cairo & Giza delivery{% endif %}</p>
+                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}شحن مجاني{% else %}Free Shipping{% endif %}</h3>
+                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}للطلبات من 5,000 ج.م{% else %}On orders from EGP 5,000{% endif %}</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-start gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
@@ -215,8 +235,8 @@
                         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                     </div>
                     <div>
-                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}مساعد تقني 24/7{% else %}Tech Concierge 24/7{% endif %}</h3>
-                        <p class="text-[11px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}دعم فني لاختيار الأنسب لجهازك{% else %}Expert compatibility support{% endif %}</p>
+                        <h3 class="text-xs font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}واتساب{% else %}WhatsApp{% endif %}</h3>
+                        <p class="text-[11px] text-[#6E6E73]"><span dir="ltr">01009019079</span></p>
                     </div>
                 </div>
             </div>
@@ -241,19 +261,20 @@
                     </p>
                 </div>
                 <a href="{% url 'shop:product_list' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0066CC] hover:text-[#004C99] transition-colors">
-                    <span>{% if LANGUAGE_CODE == 'ar' %}عرض كل المنتجات ({{ total_catalog_count }}+){% else %}View All {{ total_catalog_count }}+ Products{% endif %}</span>
+                    <span>{% if LANGUAGE_CODE == 'ar' %}عرض كل المنتجات ({{ total_catalog_count }}){% else %}View All {{ total_catalog_count }} Products{% endif %}</span>
                     <span>{% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}</span>
                 </a>
             </div>
 
             <!-- Clear Department Tabs -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar scroll-smooth">
+            <div role="tablist" aria-label="{% if LANGUAGE_CODE == 'ar' %}الأقسام{% else %}Departments{% endif %}" class="flex items-center gap-2 overflow-x-auto pt-1 px-1 pb-3 mb-6 no-scrollbar scroll-smooth">
                 {% for tab in catalog_tabs %}
                 <button type="button"
-                        @click="activeTab = '{{ tab.key }}'"
+                        @click="activeTab = '{{ tab.key }}'; $dispatch('load-tab-{{ tab.key }}')"
+                        role="tab" :aria-selected="activeTab === '{{ tab.key }}'" aria-controls="tab-{{ tab.key }}"
                         :class="activeTab === '{{ tab.key }}' ? 'bg-[#111827] text-white shadow-sm border-[#111827]' : 'bg-white text-[#1D1D1F] hover:text-black border-black/[0.08] hover:border-black/25'"
                         class="px-4 py-2.5 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 flex items-center gap-2.5 shrink-0 group">
-                    <img src="{% static tab.image %}" alt="{{ tab.label_en }}" class="w-5 h-5 object-contain shrink-0 group-hover:scale-110 transition-transform">
+                    <img src="{% static tab.image %}" alt="" class="w-5 h-5 object-contain shrink-0 group-hover:scale-110 transition-transform">
                     <span>{% if LANGUAGE_CODE == 'ar' %}{{ tab.label_ar }}{% else %}{{ tab.label_en }}{% endif %}</span>
                 </button>
                 {% endfor %}
@@ -263,32 +284,11 @@
             <div class="relative">
                 {% for tab in catalog_tabs %}
                 <div x-show="activeTab === '{{ tab.key }}'"
-                     {% if not forloop.first %}x-cloak{% endif %}
-                     x-transition:enter="transition ease-out duration-300 transform opacity-0 translate-y-2"
-                     x-transition:enter-end="opacity-100 translate-y-0">
-
-                    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                        {% for product in tab.products %}
-                            {% include "shop/partials/product_card.html" with product=product card_prefix=tab.key %}
-                        {% empty %}
-                        <div class="col-span-full text-center py-10 text-[#6E6E73] bg-white rounded-3xl border border-black/[0.08] text-sm">
-                            {% trans "No products available in this section right now." %}
-                        </div>
-                        {% endfor %}
-                    </div>
-
-                    <div class="mt-8 text-center">
-                        <a href="{{ tab.more_url }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-black/[0.12] hover:border-[#111827] text-xs sm:text-sm font-bold text-[#111827] hover:bg-[#E8E8ED]/50 transition-all shadow-sm">
-                            <span>
-                                {% if LANGUAGE_CODE == 'ar' %}
-                                    تصفح كل {{ tab.label_ar }}
-                                {% else %}
-                                    Browse All {{ tab.label_en }}
-                                {% endif %}
-                            </span>
-                            <svg class="w-4 h-4 {% if LANGUAGE_CODE == 'ar' %}rotate-180{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                        </a>
-                    </div>
+                     role="tabpanel" id="tab-{{ tab.key }}"
+                     {% if not forloop.first %}x-cloak hx-get="{% url 'shop:home_tab' tab.key %}" hx-trigger="load-tab-{{ tab.key }} from:body once"{% endif %}>
+                    {% if forloop.first %}{% include "shop/partials/home_tab.html" %}{% else %}
+                    <div class="py-20 flex justify-center" role="status" aria-label="{% trans 'Loading' %}"><span class="w-8 h-8 border-2 border-[#111827] border-t-transparent rounded-full animate-spin"></span></div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
@@ -305,25 +305,25 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
                 <!-- Left: Head to Head Battle Card (Apple Pro Dark Contrast) -->
-                <div class="lg:col-span-7 bg-[#1D1D1F] text-white rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-lg border border-black/10 flex flex-col justify-between group">
+                <div class="{% if ai_enabled %}lg:col-span-7{% else %}lg:col-span-12{% endif %} bg-[#1D1D1F] text-white rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-lg border border-black/10 flex flex-col justify-between group">
                     <div>
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white text-xs font-bold uppercase tracking-wider mb-4">
                             <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                            <span>{% if LANGUAGE_CODE == 'ar' %}مقارنة المواصفات{% else %}Head-To-Head Duel{% endif %}</span>
+                            <span>{% if LANGUAGE_CODE == 'ar' %}قارن{% else %}Compare{% endif %}</span>
                         </div>
 
                         <h3 class="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight leading-tight mb-3">
                             {% if LANGUAGE_CODE == 'ar' %}
                                 قارن بين أي منتجين قبل الشراء
                             {% else %}
-                                Spec Battle Arena: Compare Before You Buy.
+                                Compare before you buy.
                             {% endif %}
                         </h3>
                         <p class="text-white/75 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl">
                             {% if LANGUAGE_CODE == 'ar' %}
-                                محتار بين شاحنين أو شنطتين؟ ضع أي منتجين في مواجهة مباشرة لمعرفة الفروق التقنية الدقيقة وترشيح الذكاء الاصطناعي للأفضل.
+                                محتار بين منتجين؟ قارنهم جنب بعض.
                             {% else %}
-                                Unsure between two chargers, bags, or routers? Pit any two products against each other for side-by-side technical breakdowns and AI verdicts.
+                                Not sure which to buy? Compare any two products side by side.
                             {% endif %}
                         </p>
                     </div>
@@ -331,28 +331,29 @@
                     <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
                         <a href="{% url 'shop:product_battle' %}"
                            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-[#F5F5F7] text-[#111827] font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm">
-                            <span>{% if LANGUAGE_CODE == 'ar' %}ابدأ المقارنة الآن{% else %}Launch Spec Battle{% endif %}</span>
+                            <span>{% if LANGUAGE_CODE == 'ar' %}ابدأ المقارنة الآن{% else %}Compare Products{% endif %}</span>
                             <span>{% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}</span>
                         </a>
                     </div>
                 </div>
 
+                {% if ai_enabled %}
                 <!-- Right: AI Matchmaker Interactive Card -->
                 <div class="lg:col-span-5 bg-[#F5F5F7] border border-black/[0.08] rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#111827] text-xs font-bold uppercase tracking-wider mb-4 border border-black/[0.08]">
                             <svg class="w-3.5 h-3.5 text-[#111827]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                            <span>{% if LANGUAGE_CODE == 'ar' %}المساعد الذكي{% else %}AI Tech Advisor{% endif %}</span>
+                            <span>{% if LANGUAGE_CODE == 'ar' %}المساعد الذكي{% else %}AI Finder{% endif %}</span>
                         </div>
 
                         <h3 class="text-xl sm:text-2xl font-bold font-display text-[#111827] mb-2">
-                            {% if LANGUAGE_CODE == 'ar' %}مرشد Lap Link الذكي{% else %}Lap Link AI Matchmaker{% endif %}
+                            {% if LANGUAGE_CODE == 'ar' %}اعرف المنتج المناسب{% else %}Find the right product{% endif %}
                         </h3>
                         <p class="text-[#6E6E73] text-xs sm:text-sm leading-relaxed mb-4">
                             {% if LANGUAGE_CODE == 'ar' %}
                                 اكتب نوع جهازك أو احتياجك وسيرشح لك الذكاء الاصطناعي أنسب الشواحن والشنط المتوافقة فوراً.
                             {% else %}
-                                Tell our AI advisor what laptop or device you carry, and get instant compatible recommendations.
+                                Tell us what device you have and we will suggest what fits.
                             {% endif %}
                         </p>
 
@@ -381,9 +382,10 @@
                     <button type="button"
                             @click="$dispatch('open-tech-finder')"
                             class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#111827] hover:bg-black text-white font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm">
-                        <span>{% if LANGUAGE_CODE == 'ar' %}تحدث مع المساعد الذكي{% else %}Open AI Advisor{% endif %}</span>
+                        <span>{% if LANGUAGE_CODE == 'ar' %}تحدث مع المساعد الذكي{% else %}Open AI Finder{% endif %}</span>
                     </button>
                 </div>
+                {% endif %}
 
             </div>
         </div>
@@ -422,9 +424,10 @@
 <script>
   (function initSwiper() {
       if (document.querySelector('.bannerSwiper')) {
-          new Swiper('.bannerSwiper', {
+          const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const swiper = new Swiper('.bannerSwiper', {
               loop: true,
-              autoplay: {
+              autoplay: still ? false : {
                   delay: 4500,
                   disableOnInteraction: false,
               },
@@ -436,6 +439,19 @@
                   nextEl: '.swiper-button-next',
                   prevEl: '.swiper-button-prev',
               },
+              a11y: {
+                  prevSlideMessage: '{% trans "Previous" %}',
+                  nextSlideMessage: '{% trans "Next" %}',
+                  paginationBulletMessage: '{% trans "Banner" %} {% verbatim %}{{index}}{% endverbatim %}',
+              },
+          });
+          const pause = document.getElementById('banner-pause');
+          if (still) pause.remove();
+          pause.addEventListener('click', () => {
+              const running = swiper.autoplay.running;
+              running ? swiper.autoplay.stop() : swiper.autoplay.start();
+              pause.setAttribute('aria-pressed', running);
+              pause.querySelector('path').setAttribute('d', running ? 'M8 5v14l11-7z' : 'M7 5h3v14H7zM14 5h3v14h-3z');
           });
       }
   })();

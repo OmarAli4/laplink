@@ -1,40 +1,50 @@
 import csv
 import datetime
+from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.urls import reverse
+from django.urls import path, reverse
+from django.utils import timezone
 from django.utils.html import escape, format_html
 from unfold.admin import ModelAdmin, TabularInline
+from .forms import private_receipt_name
 from .models import Order, OrderItem, ReturnRequest
+from .views import payment_receipt
 
 
 @admin.action(description="✅ Mark selected orders as Paid (InstaPay / Cash Verified)")
 def mark_as_paid(modeladmin, request, queryset):
-    updated = 0
+    """Pending orders move on to processing. Shipped and delivered ones keep their status."""
+    updated = skipped = 0
     for order in queryset.select_related('user').prefetch_related('items__product'):
+        if order.status == 'cancelled':
+            skipped += 1
+            continue
         order.paid = True
-        order.status = 'processing'
+        if order.status == 'pending':
+            order.status = 'processing'
         order.save(update_fields=['paid', 'status', 'updated'])
         updated += 1
-    modeladmin.message_user(
-        request,
-        f"{updated} orders marked as Paid & Processing.",
-        level=messages.SUCCESS,
-    )
+    modeladmin.message_user(request, f"{updated} orders marked as Paid.", level=messages.SUCCESS)
+    if skipped:
+        modeladmin.message_user(request, f"{skipped} cancelled orders were skipped.", level=messages.WARNING)
 
 
 @admin.action(description="🚚 Mark selected orders as Shipped")
 def mark_as_shipped(modeladmin, request, queryset):
-    updated = 0
+    updated = skipped = 0
     for order in queryset.select_related('user'):
+        if order.status in ('cancelled', 'delivered'):
+            skipped += 1
+            continue
         order.status = 'shipped'
         order.save(update_fields=['status', 'updated'])
         updated += 1
-    modeladmin.message_user(
-        request,
-        f"{updated} orders successfully marked as Shipped.",
-        level=messages.SUCCESS,
-    )
+    modeladmin.message_user(request, f"{updated} orders successfully marked as Shipped.", level=messages.SUCCESS)
+    if skipped:
+        modeladmin.message_user(
+            request, f"{skipped} cancelled or delivered orders were skipped.", level=messages.WARNING)
 
 
 @admin.action(description="🖨️ Print Packing Slips (HTML)")
@@ -60,10 +70,17 @@ def print_packing_slips(modeladmin, request, queryset):
     return HttpResponse("".join(html_content))
 
 
+def _csv_safe(value):
+    """Excel runs cells that start with these characters as formulas."""
+    if isinstance(value, str) and value.startswith(('=', '+', '-', '@', '\t', '\r')):
+        return f"'{value}"
+    return value
+
+
 def export_to_csv(modeladmin, request, queryset):
     opts = modeladmin.model._meta
     content_disposition = f'attachment; filename={opts.verbose_name}.csv'
-    response = HttpResponse(content_type='text/csv')
+    response = HttpResponse('\ufeff', content_type='text/csv; charset=utf-8')  # the BOM makes Excel read Arabic
     response['Content-Disposition'] = content_disposition
     writer = csv.writer(response)
     fields = [field for field in opts.get_fields() if not field.many_to_many and not field.one_to_many]
@@ -73,8 +90,8 @@ def export_to_csv(modeladmin, request, queryset):
         for field in fields:
             value = getattr(obj, field.name)
             if isinstance(value, datetime.datetime):
-                value = value.strftime('%d/%m/%Y')
-            data_row.append(value)
+                value = timezone.localtime(value).strftime('%d/%m/%Y')
+            data_row.append(_csv_safe(str(value) if value is not None else ''))
         writer.writerow(data_row)
     return response
 
@@ -110,6 +127,26 @@ class OrderAdmin(ModelAdmin):
     actions = [mark_as_paid, mark_as_shipped, print_packing_slips, export_to_csv]
     change_list_template = 'admin/orders/order/change_list.html'
 
+    def get_urls(self):
+        receipt = path('<int:order_id>/receipt/', self.admin_site.admin_view(self.receipt), name='orders_order_receipt')
+        return [receipt] + super().get_urls()
+
+    def receipt(self, request, order_id):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        return payment_receipt(request, order_id)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'payment_proof':  # the normal widget links to the public file address
+            kwargs['widget'] = forms.FileInput()
+            return db_field.formfield(**kwargs)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+    def save_model(self, request, obj, form, change):
+        if 'payment_proof' in form.changed_data and obj.payment_proof:
+            private_receipt_name(obj.payment_proof)
+        super().save_model(request, obj, form, change)
+
     @admin.display(description="Customer")
     def full_name_display(self, obj):
         return obj.full_name or f"Order #{obj.id}"
@@ -132,7 +169,7 @@ class OrderAdmin(ModelAdmin):
             try:
                 return format_html(
                     '<a href="{}" target="_blank" class="px-2.5 py-1 bg-blue-600 text-white text-xs rounded-full font-bold">{}</a>',
-                    obj.payment_proof.url,
+                    reverse('admin:orders_order_receipt', args=[obj.id]),
                     '📸 View Proof',
                 )
             except Exception:
@@ -149,8 +186,8 @@ class OrderAdmin(ModelAdmin):
                     '<a href="{}" target="_blank">'
                     '<img src="{}" style="max-height: 280px; border-radius: 8px; border: 1px solid #cbd5e1;" />'
                     '</a>',
-                    obj.payment_proof.url,
-                    obj.payment_proof.url,
+                    reverse('admin:orders_order_receipt', args=[obj.id]),
+                    reverse('admin:orders_order_receipt', args=[obj.id]),
                 )
             except Exception:
                 return "Receipt file unavailable"
@@ -181,7 +218,7 @@ class OrderAdmin(ModelAdmin):
         extra_context = extra_context or {}
         qs = self.get_queryset(request).prefetch_related('items')
         total_orders = qs.count()
-        total_revenue = sum(order.get_total_cost() for order in qs)
+        total_revenue = sum(order.get_total_cost() for order in qs.filter(paid=True).exclude(status='cancelled'))
 
         extra_context['total_orders'] = total_orders
         extra_context['total_revenue'] = total_revenue
@@ -194,3 +231,8 @@ class ReturnRequestAdmin(ModelAdmin):
     list_filter = ['status', 'created']
     search_fields = ['order__id', 'user__email', 'reason']
     list_editable = ['status']
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == 'order' and 'object_id' not in request.resolver_match.kwargs:
+            kwargs['queryset'] = Order.objects.exclude(status='cancelled')  # their stock is already back
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)

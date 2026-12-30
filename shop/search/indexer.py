@@ -27,7 +27,7 @@ def build_source(product) -> Dict[str, Any]:
         for s in product.specs.all():
             specs_list.append(f"{s.name}: {s.value}")
 
-    return {
+    source = {
         "id": product.id,
         "name": product.name or "",
         "brand": product.brand.name if product.brand else "",
@@ -38,6 +38,9 @@ def build_source(product) -> Dict[str, Any]:
         "specs": specs_list,
         "description": (product.description or "")[:1000],
     }
+    if product.name_ar:
+        source["name_ar"] = product.name_ar
+    return source
 
 
 def content_hash(source: Dict[str, Any]) -> str:
@@ -56,7 +59,7 @@ def build_search_text(source: Dict[str, Any], search_tags: str = "") -> str:
     S|<specs>
     D|<description>
     """
-    n_val = normalize(source.get("name", ""))
+    n_val = normalize(f'{source.get("name", "")} {source.get("name_ar", "")}'.strip())
     b_val = normalize(source.get("brand", ""))
     c_parts = [
         source.get("category", ""),

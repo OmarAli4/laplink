@@ -1,62 +1,50 @@
 {% load i18n %}
 {% load static %}
+{% load seo_tags %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{% block meta_description %}Lap Link — Premium electronics at unbeatable prices{% endblock %}">
-    <title>{% block title %}Lap Link{% endblock %}</title>
+    <title>{% block title %}{{ page_title|default:"Lap Link" }}{% endblock %}</title>
+    {% if page_description %}<meta name="description" content="{{ page_description }}">{% endif %}
+    {% if seo.indexable %}
+    <link rel="canonical" href="{{ seo.canonical }}">
+    {% for lang, url in seo.alternates %}
+    <link rel="alternate" hreflang="{{ lang }}" href="{{ url }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ seo.x_default }}">
+    <meta property="og:site_name" content="Lap Link">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:url" content="{{ seo.canonical }}">
+    <meta property="og:image" content="{{ page_image|default:seo.default_image }}">
+    <meta property="og:locale" content="{% if LANGUAGE_CODE == 'ar' %}ar_EG{% else %}en_US{% endif %}">
+    <meta property="og:locale:alternate" content="{% if LANGUAGE_CODE == 'ar' %}en_US{% else %}ar_EG{% endif %}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% jsonld jsonld %}
+    {% else %}
+    <meta name="robots" content="noindex">
+    {% endif %}
     
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{% static 'shop/img/favicon.png' %}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'shop/img/icon-96.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'shop/img/icon-192.png' %}">
 
-    <!-- Tailwind CSS (Play CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        ink: {
-                            DEFAULT: '#1D1D1F',
-                            strong: '#111827',
-                            muted: '#6E6E73',
-                        },
-                        surface: {
-                            DEFAULT: '#FFFFFF',
-                            soft: '#F5F5F7',
-                            hover: '#E8E8ED',
-                        },
-                        apple: {
-                            link: '#0066CC',
-                            'link-hover': '#004C99',
-                        },
-                    },
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', '"Cairo"', '"Readex Pro"', 'sans-serif'],
-                        display: ['"Outfit"', '"Cairo"', '"Readex Pro"', 'sans-serif'],
-                        arabic: ['"Cairo"', '"Readex Pro"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                        'tech-mono': ['"JetBrains Mono"', 'monospace'],
-                        cyber: ['"Outfit"', '"Cairo"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="manifest" href="{% static 'shop/site.webmanifest' %}">
+    <meta name="theme-color" content="#111827">
 
-    <!-- Google Fonts — Comfortaa (Cute Rounded), Quicksand, Outfit & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" as="script">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% if LANGUAGE_CODE == 'ar' %}
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    {% else %}
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {% endif %}
 
-    <!-- HTMX 2.x -->
-    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
-
-    <!-- Alpine.js 3.x -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <script src="{% static 'shop/vendor/htmx-2.0.4.min.js' %}" defer></script>
+    <script src="{% static 'shop/vendor/alpine-3.14.8.min.js' %}" defer></script>
 
     <script>
         document.addEventListener('htmx:configRequest', (event) => {
@@ -109,6 +97,36 @@
 
         [x-cloak] { display: none !important; }
 
+        /* Keyboard focus is always visible; a mouse click doesn't show it */
+        :focus-visible {
+            outline: 2px solid #0066CC !important;
+            outline-offset: 2px !important;
+        }
+        /* Instant press feedback */
+        .press { transition: transform 120ms ease-out, background-color 200ms, border-color 200ms, color 200ms, box-shadow 200ms; }
+        .press:active { transform: scale(0.97); }
+
+        dialog { max-width: none; max-height: none; }
+        dialog::backdrop { background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        dialog[open] { animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        html:has(dialog[open]) { overflow: hidden; }
+
+        /* iPhones zoom the page when a field's text is smaller than 16px */
+        @media (max-width: 639px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { font-size: 16px !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+            .scroll-reveal { opacity: 1 !important; transform: none !important; }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            .glass-header { background: #FFFFFF; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        }
+
         .htmx-indicator { opacity: 0; transition: opacity 300ms ease-in; }
         .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
 
@@ -154,11 +172,10 @@
         .logo-path, .animate-draw-logo path {
             stroke-dasharray: 180;
             stroke-dashoffset: 0;
-            -webkit-animation: drawLogoStroke 4s ease-in-out infinite;
-            animation: drawLogoStroke 4s ease-in-out infinite;
+            -webkit-animation: drawLogoStroke 2.4s ease-in-out 1;
+            animation: drawLogoStroke 2.4s ease-in-out 1;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
-            will-change: stroke-dashoffset;
         }
 
         /* 🌟 Global Entrance & Micro-Animations */
@@ -221,20 +238,47 @@
     </style>
 
     {% block extra_css %}{% endblock %}
+    <!-- Compiled Tailwind. Rebuild after changing classes: see tailwind.config.js. Keep it last in the head. -->
+    <link rel="stylesheet" href="{% static 'shop/css/tailwind.css' %}">
 </head>
 
 <body class="bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white font-sans antialiased min-h-screen flex flex-col">
-
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[110] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#111827] focus:text-white text-sm font-bold">{% trans "Skip to main content" %}</a>
 
     {% include "shop/partials/announcement_bar.html" %}
     {% include "shop/partials/navbar.html" %}
 
-    <main class="flex-1">
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+        {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+            {% for message in messages %}
+            <p role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}"
+               class="px-4 py-3 rounded-2xl border text-sm font-semibold {% if message.level_tag == 'error' %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
     <footer class="border-t border-black/[0.08] bg-[#F5F5F7] text-[#1D1D1F]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+            <!-- Our shops -->
+            <div class="pb-8 mb-10 border-b border-black/[0.08]">
+                <h2 class="text-lg sm:text-xl font-extrabold font-display text-[#111827] tracking-tight">
+                    <a href="{% url 'shop:branches' %}" class="hover:text-[#0066CC] transition-colors">{% trans "3 shops in Cairo" %}</a>
+                </h2>
+                <ul class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm">
+                    {% for branch in branches %}
+                    <li>
+                        <a href="{% url 'shop:branch_detail' branch.slug %}" class="group block">
+                            <span class="block font-bold text-[#111827] group-hover:text-[#0066CC] transition-colors">{{ branch.name }}</span>
+                            <span class="block mt-0.5 text-xs text-[#6E6E73] leading-relaxed">{% if branch.street %}{{ branch.street }}{% if LANGUAGE_CODE == 'ar' %}، {% else %}, {% endif %}{% endif %}{{ branch.area }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-black/[0.08]">
 
                 <!-- Col 1: Brand Identity -->
@@ -250,9 +294,9 @@
                     </a>
                     <p class="text-xs sm:text-sm text-[#6E6E73] leading-relaxed max-w-sm">
                         {% if LANGUAGE_CODE == 'ar' %}
-                            متجرك المتخصص لأجهزة أبل وملحقات العمل واللابتوب الأصلية في مصر — مفحوصة بعناية وبضمان استبدال حقيقي.
+                            اكسسوارات لاب توب وموبايل في مصر: 3 فروع في القاهرة، واطلب أونلاين.
                         {% else %}
-                            Egypt’s curated store for genuine Apple iPad gear, GaN charging, armored bags, and workspace hardware.
+                            Laptop and mobile accessories in Egypt: 3 shops in Cairo, or order online.
                         {% endif %}
                     </p>
                     <div class="pt-1">
@@ -293,13 +337,20 @@
                     <ul class="space-y-2 text-xs text-[#6E6E73]">
                         <li>
                             <a href="{% url 'shop:product_battle' %}" class="hover:text-[#0066CC] font-medium transition-colors">
-                                {% if LANGUAGE_CODE == 'ar' %}مقارنة المواصفات{% else %}Spec Battle Arena{% endif %}
+                                {% if LANGUAGE_CODE == 'ar' %}قارن المنتجات{% else %}Compare Products{% endif %}
                             </a>
                         </li>
-                        <li>
+                        {% if ai_enabled %}
+                        <li x-data>
                             <button type="button" @click="$dispatch('open-tech-finder')" class="hover:text-[#0066CC] font-medium transition-colors text-start">
-                                {% if LANGUAGE_CODE == 'ar' %}المساعد الذكي{% else %}AI Tech Matchmaker{% endif %}
+                                {% if LANGUAGE_CODE == 'ar' %}المساعد الذكي{% else %}AI Finder{% endif %}
                             </button>
+                        </li>
+                        {% endif %}
+                        <li>
+                            <a href="{% url 'orders:order_lookup' %}" class="hover:text-[#0066CC] font-medium transition-colors">
+                                {% trans "Track your order" %}
+                            </a>
                         </li>
                         <li>
                             <a href="{% url 'cart:cart_detail' %}" class="hover:text-[#0066CC] font-medium transition-colors">
@@ -323,7 +374,7 @@
                 <!-- Col 4: Support & Trust -->
                 <div class="lg:col-span-3 space-y-3">
                     <h3 class="text-[11px] font-extrabold uppercase tracking-widest text-[#111827]">
-                        {% if LANGUAGE_CODE == 'ar' %}الدعم والثقة{% else %}Support & Trust{% endif %}
+                        {% if LANGUAGE_CODE == 'ar' %}المساعدة{% else %}Help{% endif %}
                     </h3>
                     <ul class="space-y-2 text-xs text-[#6E6E73]">
                         <li>
@@ -332,15 +383,22 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{% url 'shop:about' %}#privacy" class="hover:text-[#0066CC] font-medium transition-colors">
+                            <a href="{% url 'shop:shipping' %}" class="hover:text-[#0066CC] font-medium transition-colors">
+                                {% if LANGUAGE_CODE == 'ar' %}الشحن والدفع{% else %}Shipping & Payment{% endif %}
+                            </a>
+                        </li>
+                        {% if show_legal_pages %}
+                        <li>
+                            <a href="{% url 'shop:privacy' %}" class="hover:text-[#0066CC] font-medium transition-colors">
                                 {% trans "Privacy" %}
                             </a>
                         </li>
                         <li>
-                            <a href="{% url 'shop:about' %}#terms" class="hover:text-[#0066CC] font-medium transition-colors">
+                            <a href="{% url 'shop:terms' %}" class="hover:text-[#0066CC] font-medium transition-colors">
                                 {% trans "Terms" %}
                             </a>
                         </li>
+                        {% endif %}
                     </ul>
                     <div class="pt-2 flex flex-wrap gap-1.5">
                         <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[10px] font-bold text-[#1D1D1F]">
@@ -349,12 +407,6 @@
                         <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[10px] font-bold text-[#1D1D1F]">
                             InstaPay
                         </span>
-                        <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[10px] font-bold text-[#1D1D1F]">
-                            {% if LANGUAGE_CODE == 'ar' %}معاينة قبل الدفع{% else %}Open-Box Check{% endif %}
-                        </span>
-                        <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[10px] font-bold text-[#1D1D1F]">
-                            {% if LANGUAGE_CODE == 'ar' %}ضمان سنتين{% else %}2-Yr Warranty{% endif %}
-                        </span>
                     </div>
                 </div>
 
@@ -362,15 +414,13 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6E73]">
                 <p>&copy; {% now "Y" %} Lap Link. {% trans "All rights reserved." %}</p>
-                <p class="font-medium">
-                    {% if LANGUAGE_CODE == 'ar' %}توصيل سريع لجميع محافظات مصر • منتجات أصلية 100%{% else %}Fast delivery across Egypt • 100% Genuine Gear{% endif %}
-                </p>
             </div>
         </div>
     </footer>
 
     <div x-data="toastManager()" x-cloak
          @toast.window="addToast($event.detail)"
+         role="status" aria-live="polite"
          class="fixed top-20 inset-x-4 sm:inset-x-auto sm:ltr:right-4 sm:rtl:left-4 sm:w-full max-w-sm z-[100] flex flex-col gap-3 pointer-events-none">
 
         <template x-for="toast in toasts" :key="toast.id">
@@ -421,9 +471,7 @@
     {% block extra_js %}{% endblock %}
 
 
-    {% include "shop/partials/tech_finder_modal.html" %}
-    {% include "shop/partials/compare_drawer.html" %}
+    {% if ai_enabled %}{% include "shop/partials/tech_finder_modal.html" %}{% endif %}
     {% include "shop/partials/robot_companion.html" %}
-    {% include "shop/partials/express_buy_drawer.html" %}
 </body>
 </html>

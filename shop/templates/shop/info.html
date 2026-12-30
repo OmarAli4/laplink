@@ -1,0 +1,20 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<div class="bg-white text-[#1D1D1F] py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        {% if is_draft %}
+        <p class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-semibold">
+            {% if LANGUAGE_CODE == 'ar' %}مسودة: محتاجة موافقة صاحب المتجر. الصفحة دي مش ظاهرة على الموقع المباشر.{% else %}Draft: needs the owner’s approval. This page is hidden on the live site.{% endif %}
+        </p>
+        {% endif %}
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight font-display">{{ info.title }}</h1>
+        {% for heading, text in info.sections %}
+        <section class="mt-8">
+            <h2 class="text-lg sm:text-xl font-bold text-[#111827] font-display">{{ heading }}</h2>
+            <p class="mt-2 text-sm sm:text-base text-[#6E6E73] leading-relaxed">{{ text }}</p>
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

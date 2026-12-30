@@ -2,18 +2,6 @@
 {% load static %}
 {% load i18n %}
 
-{% block title %}
-    {% if category %}{% if request.LANGUAGE_CODE == 'ar' and category.name_ar %}{{ category.name_ar }}{% else %}{{ category.name }}{% endif %} — {% endif %}{% trans "Catalog" %} | Lap Link
-{% endblock %}
-
-{% block meta_description %}
-    {% if category %}
-        Browse {{ category.name }} — premium electronics at Lap Link.
-    {% else %}
-        Browse our full catalog of premium electronics, gadgets, and accessories.
-    {% endif %}
-{% endblock %}
-
 {% block content %}
 <div class="relative w-full bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white"
      x-data="{ 
@@ -31,10 +19,14 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Breadcrumbs -->
-            <nav class="scroll-reveal mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
+            <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
                 <a href="{% url 'shop:home' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Home" %}</a>
                 <span>/</span>
                 <a href="{% url 'shop:product_list' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Catalog" %}</a>
+                {% if page_brand %}
+                <span>/</span>
+                <span class="text-[#111827] font-semibold">{{ page_brand.name }}</span>
+                {% endif %}
                 {% if category %}
                 <span>/</span>
                 {% if active_subcategory_obj %}
@@ -55,25 +47,17 @@
                         <span>{% trans "Lap Link Catalog" %}</span>
                     </div>
                     <h1 class="text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight font-display">
-                        {% if category %}
-                            {% if request.LANGUAGE_CODE == 'ar' and category.name_ar %}{{ category.name_ar }}{% else %}{{ category.name }}{% endif %}
-                        {% else %}
-                            {% trans "All Hardware & Gear" %}
-                        {% endif %}
+                        {{ page_h1 }}
                     </h1>
                     <p class="mt-2 text-sm sm:text-base text-[#6E6E73] max-w-xl">
-                        {% if category %}
-                            {% if LANGUAGE_CODE == 'ar' %}تشكيلة أصلية ومعتمدة من {{ category.name_ar|default:category.name }} — مفحوصة ومضمونة بالكامل.{% else %}Engineered precision gear for {{ category.name }}. Tested, authenticated, and warrantied.{% endif %}
-                        {% else %}
-                            {% trans "Explore 230+ genuine chargers, armored sleeves, studio peripherals, and mesh systems." %}
-                        {% endif %}
+                        {{ page_intro }}
                     </p>
                 </div>
 
                 <!-- Stock Counter Badge -->
                 <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white border border-black/[0.08] text-[#111827] text-xs font-semibold shadow-sm self-start md:self-auto">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>{{ products.paginator.count }} {% trans "Authentic Items Available" %}</span>
+                    <span>{{ products.paginator.count }} {% trans "items" %}</span>
                 </div>
             </div>
 
@@ -92,7 +76,7 @@
                 {% endfor %}
             </div>
 
-            {% if category and category.subcategories.exists %}
+            {% if category and category.subcategories.all %}
             <!-- Subcategory Navigation Bar -->
             <div class="scroll-reveal delay-300 pt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-black/[0.06] mt-4">
                 <a href="{% url 'shop:product_list_by_category' category.slug %}"
@@ -100,7 +84,7 @@
                     <span>✨ {% trans "All" %} {% if request.LANGUAGE_CODE == 'ar' and category.name_ar %}{{ category.name_ar }}{% else %}{{ category.name }}{% endif %}</span>
                 </a>
                 {% for sub in category.subcategories.all %}
-                <a href="{% url 'shop:product_list_by_category' category.slug %}?subcategory={{ sub.slug }}"
+                <a href="{{ sub.get_absolute_url }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-all shrink-0 {% if selected_subcategory == sub.slug or sub.slug in selected_subcategories %}bg-[#111827] text-white shadow-sm{% else %}bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-[#F5F5F7] hover:border-black/25{% endif %}">
                     <span>{{ sub.icon|default:"⚡" }}</span>
                     <span>{% if request.LANGUAGE_CODE == 'ar' and sub.name_ar %}{{ sub.name_ar }}{% else %}{{ sub.name }}{% endif %}</span>
@@ -120,7 +104,7 @@
         <!-- Quick Control Strip (Mobile toggle + Sort) -->
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
             <button type="button"
-                    @click="openFilters = !openFilters"
+                    @click="openFilters = !openFilters" :aria-expanded="openFilters"
                     class="lg:hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/[0.12] bg-white text-[#111827] font-semibold text-xs shadow-sm hover:bg-[#F5F5F7] transition-colors">
                 <svg class="w-4 h-4 text-[#111827]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                 <span>{% trans "Filter & Search" %}</span>
@@ -133,21 +117,21 @@
 
             <div class="flex items-center gap-3 ltr:ml-auto rtl:mr-auto">
                 <span class="text-xs font-bold text-[#6E6E73] uppercase tracking-wider hidden sm:inline">{% trans "Sort By:" %}</span>
-                <select onchange="window.location.href = this.value"
+                <select onchange="window.location.href = this.value" aria-label="{% trans 'Sort By:' %}"
                         class="py-2.5 ltr:pl-3.5 ltr:pr-8 rtl:pr-3.5 rtl:pl-8 rounded-2xl border border-black/[0.12] bg-white text-xs font-semibold text-[#111827] shadow-sm cursor-pointer appearance-none focus:outline-none focus:border-[#111827]">
-                    <option value="?{% for key, vals in request.GET.lists %}{% if key != 'sort' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}sort=">
+                    <option value="{% querystring page=None sort=None %}">
                         {% trans "Recommended" %}
                     </option>
-                    <option value="?{% for key, vals in request.GET.lists %}{% if key != 'sort' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}sort=newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>
+                    <option value="{% querystring page=None sort='newest' %}" {% if request.GET.sort == 'newest' %}selected{% endif %}>
                         {% trans "Newest Arrivals" %}
                     </option>
-                    <option value="?{% for key, vals in request.GET.lists %}{% if key != 'sort' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}sort=rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>
+                    <option value="{% querystring page=None sort='rating' %}" {% if request.GET.sort == 'rating' %}selected{% endif %}>
                         {% trans "Highest Rated" %}
                     </option>
-                    <option value="?{% for key, vals in request.GET.lists %}{% if key != 'sort' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}sort=price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>
+                    <option value="{% querystring page=None sort='price_asc' %}" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>
                         {% trans "Price: Low to High" %}
                     </option>
-                    <option value="?{% for key, vals in request.GET.lists %}{% if key != 'sort' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}sort=price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>
+                    <option value="{% querystring page=None sort='price_desc' %}" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>
                         {% trans "Price: High to Low" %}
                     </option>
                 </select>
@@ -160,8 +144,9 @@
             <aside class="lg:w-72 shrink-0" :class="{'hidden lg:block': !openFilters, 'block': openFilters}">
                 <div class="sticky top-24 space-y-6 max-h-[calc(100vh-8rem)] overflow-y-auto no-scrollbar ltr:pr-1 rtl:pl-1 pb-6">
 
-                    <form id="filter-form" method="GET" action="{% if category %}{% url 'shop:product_list_by_category' category.slug %}{% else %}{% url 'shop:product_list' %}{% endif %}" onchange="this.submit()" class="space-y-6 bg-[#F5F5F7] p-6 rounded-3xl border border-black/[0.08]">
-                        {% if selected_subcategory %}
+                    <form id="filter-form" method="GET" action="{{ list_url }}" onchange="this.submit()" class="space-y-6 bg-[#F5F5F7] p-6 rounded-3xl border border-black/[0.08]">
+                        {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+                        {% if selected_subcategory and not page_subcategory %}
                         <input type="hidden" name="subcategory" value="{{ selected_subcategory }}">
                         {% endif %}
 
@@ -178,11 +163,11 @@
 
                         <!-- Price Range -->
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2">{% if LANGUAGE_CODE == 'ar' %}السعر (ج.م){% else %}Price (EGP){% endif %}</h3>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2">{% if LANGUAGE_CODE == 'ar' %}السعر (ج.م){% else %}Price (EGP){% endif %}</h2>
                             <div class="flex items-center gap-2">
-                                <input type="number" min="0" step="10" name="min_price" value="{{ request.GET.min_price|default_if_none:'' }}" placeholder="{% if LANGUAGE_CODE == 'ar' %}الأدنى{% else %}Min{% endif %}" class="w-full py-2.5 px-3 rounded-xl border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] focus:border-[#111827] focus:outline-none shadow-sm text-center">
+                                <input type="number" min="0" step="1" name="min_price" aria-label="{% if LANGUAGE_CODE == 'ar' %}أقل سعر{% else %}Minimum price{% endif %}" value="{{ request.GET.min_price|default_if_none:'' }}" placeholder="{% if LANGUAGE_CODE == 'ar' %}الأدنى{% else %}Min{% endif %}" class="w-full py-2.5 px-3 rounded-xl border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] focus:border-[#111827] focus:outline-none shadow-sm text-center">
                                 <span class="text-[#6E6E73]">-</span>
-                                <input type="number" min="0" step="10" name="max_price" value="{{ request.GET.max_price|default_if_none:'' }}" placeholder="{% if LANGUAGE_CODE == 'ar' %}الأعلى{% else %}Max{% endif %}" class="w-full py-2.5 px-3 rounded-xl border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] focus:border-[#111827] focus:outline-none shadow-sm text-center">
+                                <input type="number" min="0" step="1" name="max_price" aria-label="{% if LANGUAGE_CODE == 'ar' %}أعلى سعر{% else %}Maximum price{% endif %}" value="{{ request.GET.max_price|default_if_none:'' }}" placeholder="{% if LANGUAGE_CODE == 'ar' %}الأعلى{% else %}Max{% endif %}" class="w-full py-2.5 px-3 rounded-xl border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] focus:border-[#111827] focus:outline-none shadow-sm text-center">
                             </div>
                         </div>
 
@@ -213,7 +198,7 @@
                         <!-- Brands Filter Pills -->
                         {% if brands %}
                         <div>
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">{% trans "Brands" %}</h3>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">{% trans "Brands" %}</h2>
                             <div class="flex flex-wrap gap-1.5">
                                 {% for brand in brands %}
                                 <label class="cursor-pointer">
@@ -236,7 +221,7 @@
                         <!-- Reset All Filters Link -->
                         {% if request.GET %}
                         <div class="pt-2">
-                            <a href="{% if category %}{% url 'shop:product_list_by_category' category.slug %}{% else %}{% url 'shop:product_list' %}{% endif %}"
+                            <a href="{{ list_url }}"
                                class="w-full py-3 px-4 rounded-full text-xs font-bold uppercase tracking-wider text-[#111827] bg-white hover:bg-[#E8E8ED] border border-black/[0.1] transition-colors flex items-center justify-center gap-2 shadow-sm">
                                 <svg class="w-3.5 h-3.5 text-[#6E6E73]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 <span>{% trans "Reset Filters" %}</span>
@@ -263,8 +248,8 @@
                 {% if products %}
                 <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                     {% for product in products %}
-                    <a href="{% url 'shop:product_detail' product.id product.slug %}"
-                       @mouseenter="$dispatch('robot-start', { title: '{{ product.name|escapejs }}' })"
+                    <div
+                       @mouseenter="$dispatch('robot-start', { title: '{{ product.display_name|escapejs }}' })"
                        @mouseleave="$dispatch('robot-stop')"
                        class="scroll-reveal group relative bg-white border border-black/[0.08] hover:border-black/25 rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-300 flex flex-col justify-between hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(0,0,0,0.07)] shadow-sm">
 
@@ -282,24 +267,12 @@
 
                             <!-- Wishlist Heart -->
                             <div class="absolute top-2 ltr:right-2 rtl:left-2 sm:top-3 sm:ltr:right-3 sm:rtl:left-3 z-20">
-                                <button hx-post="{% url 'shop:wishlist_toggle' product.id %}"
-                                        hx-target="#wishlist-catalog-btn-{{ product.id }}"
-                                        id="wishlist-catalog-btn-{{ product.id }}"
-                                        hx-swap="outerHTML"
-                                        class="group flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border {% if product.id in wishlisted_product_ids %}border-rose-500 bg-rose-50{% else %}border-black/[0.08] bg-white/95 backdrop-blur-sm hover:border-black/25{% endif %} transition-all duration-200 shadow-sm hover:scale-110"
-                                        title="{% if product.id in wishlisted_product_ids %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
-                                        onclick="event.preventDefault();">
-                                    <svg class="w-4 h-4 {% if product.id in wishlisted_product_ids %}text-rose-600 fill-current{% else %}text-[#6E6E73] group-hover:text-rose-600{% endif %} transition-colors"
-                                         {% if product.id not in wishlisted_product_ids %}fill="none" stroke="currentColor" stroke-width="2"{% endif %}
-                                         viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                    </svg>
-                                </button>
+                                {% if product.id in wishlisted_product_ids %}{% include "shop/partials/wishlist_heart.html" with in_wishlist=True heart_size="sm" %}{% else %}{% include "shop/partials/wishlist_heart.html" with in_wishlist=False heart_size="sm" %}{% endif %}
                             </div>
 
                             {% if product.image %}
                             <img src="{{ product.image.url }}"
-                                 alt="{{ product.name }}"
+                                 alt="{{ product.display_name }}" width="400" height="400"
                                  class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
                                  loading="lazy">
                             {% else %}
@@ -313,12 +286,12 @@
                                 <span class="text-[10px] sm:text-[11px] font-bold text-[#6E6E73] uppercase tracking-wider block mb-1 truncate">
                                     {{ product.brand.name|default:"Lap Link" }}
                                 </span>
-                                <h3 class="font-semibold text-[#1D1D1F] group-hover:text-[#0066CC] transition-colors duration-200 line-clamp-2 text-xs sm:text-sm">
-                                    {{ product.name }}
-                                </h3>
-                                {% if product.description %}
+                                <h2 class="font-semibold text-[#1D1D1F] group-hover:text-[#0066CC] transition-colors duration-200 line-clamp-2 text-xs sm:text-sm">
+                                    <a href="{{ product.get_absolute_url }}" class="after:absolute after:inset-0 after:z-10">{{ product.display_name }}</a>
+                                </h2>
+                                {% if product.display_description %}
                                 <p class="hidden sm:block mt-1 text-xs text-[#6E6E73] line-clamp-2 leading-relaxed">
-                                    {{ product.description|truncatewords:10 }}
+                                    {{ product.display_description|truncatewords:10 }}
                                 </p>
                                 {% endif %}
 
@@ -347,7 +320,7 @@
                                 </span>
                             </div>
                         </div>
-                    </a>
+                    </div>
                     {% endfor %}
                 </div>
 
@@ -355,7 +328,7 @@
                 {% if products.has_other_pages %}
                 <div class="mt-10 sm:mt-14 flex flex-wrap items-center justify-center gap-2">
                     {% if products.has_previous %}
-                    <a href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                    <a href="{% querystring page=products.previous_page_number %}"
                        class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] hover:bg-[#111827] hover:text-white hover:border-[#111827] transition-all shadow-sm flex items-center gap-1">
                         <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         <span>{% trans "Previous" %}</span>
@@ -369,7 +342,7 @@
                                 {{ i }}
                             </span>
                             {% elif i > products.number|add:"-3" and i < products.number|add:"3" %}
-                            <a href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+                            <a href="{% querystring page=i %}"
                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-black/[0.08] bg-white text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] hover:text-black transition-colors flex items-center justify-center">
                                 {{ i }}
                             </a>
@@ -378,7 +351,7 @@
                     </div>
 
                     {% if products.has_next %}
-                    <a href="?page={{ products.next_page_number }}{% for key, vals in request.GET.lists %}{% if key != 'page' %}{% for v in vals %}&{{ key }}={{ v|urlencode }}{% endfor %}{% endif %}{% endfor %}"
+                    <a href="{% querystring page=products.next_page_number %}"
                        class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border border-black/[0.1] bg-white text-xs font-semibold text-[#1D1D1F] hover:bg-[#111827] hover:text-white hover:border-[#111827] transition-all shadow-sm flex items-center gap-1">
                         <span>{% trans "Next" %}</span>
                         <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -394,16 +367,16 @@
                         🔍
                     </div>
                     {% if search_query %}
-                    <h3 class="text-lg font-bold text-[#111827] mb-1">{% trans "No products found for" %} "{{ search_query }}"</h3>
+                    <h2 class="text-lg font-bold text-[#111827] mb-1">{% trans "No products found for" %} "{{ search_query }}"</h2>
                     <p class="text-[#6E6E73] text-sm max-w-sm mx-auto mb-6">{% trans "Try checking for typos or searching for a broader term." %}</p>
-                    <a href="?{% for key, vals in request.GET.lists %}{% if key != 'q' and key != 'page' %}{% for v in vals %}{{ key }}={{ v|urlencode }}&{% endfor %}{% endif %}{% endfor %}"
+                    <a href="{% querystring q=None page=None %}"
                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#111827] text-white text-xs font-semibold hover:bg-black transition-colors shadow-sm">
                         <span>{% trans "Clear Search" %}</span>
                     </a>
                     {% else %}
-                    <h3 class="text-lg font-bold text-[#111827] mb-1">{% trans "No products match your criteria" %}</h3>
+                    <h2 class="text-lg font-bold text-[#111827] mb-1">{% trans "No products match your criteria" %}</h2>
                     <p class="text-[#6E6E73] text-sm max-w-sm mx-auto mb-6">{% trans "Try clearing some filters or searching for different keywords." %}</p>
-                    <a href="{% if category %}{% url 'shop:product_list_by_category' category.slug %}{% else %}{% url 'shop:product_list' %}{% endif %}"
+                    <a href="{{ list_url }}"
                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#111827] text-white text-xs font-semibold hover:bg-black transition-colors shadow-sm">
                         <span>{% trans "Reset All Filters" %}</span>
                     </a>
@@ -415,22 +388,37 @@
 
         </div>
 
+        {% if page_faq %}
+        <!-- Questions shoppers ask -->
+        <section class="mt-16 max-w-3xl">
+            <h2 class="text-xl sm:text-2xl font-extrabold font-display text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}أسئلة شائعة{% else %}Common questions{% endif %}</h2>
+            <div class="mt-4 divide-y divide-black/[0.08] border-y border-black/[0.08]">
+                {% for question, answer in page_faq %}
+                <details class="py-4">
+                    <summary class="cursor-pointer text-sm sm:text-base font-semibold text-[#1D1D1F]">{{ question }}</summary>
+                    <p class="mt-2 text-sm text-[#6E6E73] leading-relaxed">{{ answer }}</p>
+                </details>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
         <!-- Spec Duel Callout Banner -->
         <div class="scroll-reveal mt-20 p-8 rounded-3xl bg-[#1D1D1F] border border-black/10 text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white/75 mb-2">
-                    {% if LANGUAGE_CODE == 'ar' %}⚡ حلبة مقارنة المواصفات{% else %}⚡ Spec Duel Arena{% endif %}
+                    {% if LANGUAGE_CODE == 'ar' %}قارن{% else %}Compare{% endif %}
                 </span>
-                <h3 class="text-xl sm:text-2xl font-extrabold font-display text-white">
-                    {% if LANGUAGE_CODE == 'ar' %}قارن بين أي منتجين وجهاً لوجه{% else %}Compare any two items head-to-head.{% endif %}
-                </h3>
+                <h2 class="text-xl sm:text-2xl font-extrabold font-display text-white">
+                    {% if LANGUAGE_CODE == 'ar' %}قارن أي منتجين{% else %}Compare any two products.{% endif %}
+                </h2>
                 <p class="text-white/75 text-xs sm:text-sm mt-1">
                     {% if LANGUAGE_CODE == 'ar' %}احصل على مقارنة تفصيلية فورية بالذكاء الاصطناعي للمواصفات والقيمة والأداء.{% else %}Get an instant AI comparison breakdown with wattage, materials, and value verdicts.{% endif %}
                 </p>
             </div>
             <a href="{% url 'shop:product_battle' %}"
                class="px-6 py-3.5 rounded-full bg-white text-[#111827] hover:bg-[#F5F5F7] font-bold text-xs transition-all shadow-sm shrink-0">
-                <span>{% if LANGUAGE_CODE == 'ar' %}ادخل حلبة المقارنة &larr;{% else %}Enter Spec Battle &rarr;{% endif %}</span>
+                <span>{% if LANGUAGE_CODE == 'ar' %}قارن المنتجات &larr;{% else %}Compare Products &rarr;{% endif %}</span>
             </a>
         </div>
 
