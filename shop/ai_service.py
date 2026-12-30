@@ -15,11 +15,12 @@ from .search.normalize import normalize
 logger = logging.getLogger(__name__)
 
 AI_SECONDS = 10  # a shopper never waits longer than about this, whatever happens at Google
+DUEL_SECONDS = 25  # the comparison writes much more than the finder
 
 
-def _time_left(deadline):
+def _time_left(deadline, cap=7):
     """Seconds for the next call. The first model may not use up the whole budget."""
-    return max(1, min(7, deadline - time.monotonic()))
+    return max(1, min(cap, deadline - time.monotonic()))
 
 
 def _build_product_catalog_entries(products):
@@ -161,7 +162,7 @@ def ask_ai_tech_finder(user_prompt: str):
         "4. If nothing matches, return an empty `product_ids` and say what we do have.\n"
         "5. State only facts that appear in the product data (name, price, specs, description). "
         "Never invent features, compatibility, warranty, delivery, discounts or stock numbers.\n"
-        "6. Reply in the customer's language and dialect (friendly Egyptian Arabic if Arabic).\n"
+        "6. Reply in the customer's language and dialect (friendly Egyptian Arabic if Arabic, English if English).\n"
         "7. Return ONLY a valid JSON object matching this schema:\n"
         "{\n"
         '  "product_ids": [<matched integer product IDs from the list, best first>],\n'
@@ -223,7 +224,7 @@ def evaluate_product_duel(product_a_id: int, product_b_id: int):
     AI Battle Referee that analyzes two products in the same category head-to-head.
     Returns winner, scores, category criteria scores, punchy Egyptian Arabic verdict, and best-for guidance.
     """
-    deadline = time.monotonic() + AI_SECONDS
+    deadline = time.monotonic() + DUEL_SECONDS
     product_a = Product.objects.filter(id=product_a_id, available=True).select_related('category', 'brand').prefetch_related('specs').first()
     product_b = Product.objects.filter(id=product_b_id, available=True).select_related('category', 'brand').prefetch_related('specs').first()
 
@@ -320,7 +321,7 @@ def evaluate_product_duel(product_a_id: int, product_b_id: int):
                     'x-goog-api-key': api_key
                 }
             )
-            with urllib.request.urlopen(req, timeout=_time_left(deadline)) as response:
+            with urllib.request.urlopen(req, timeout=_time_left(deadline, 16)) as response:
                 result = json.loads(response.read().decode('utf-8'))
                 raw_text = result['candidates'][0]['content']['parts'][0]['text'].strip()
                 if '```json' in raw_text:
