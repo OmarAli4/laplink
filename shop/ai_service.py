@@ -162,7 +162,7 @@ def ask_ai_tech_finder(user_prompt: str):
         "4. If nothing matches, return an empty `product_ids` and say what we do have.\n"
         "5. State only facts that appear in the product data (name, price, specs, description). "
         "Never invent features, compatibility, warranty, delivery, discounts or stock numbers.\n"
-        "6. Reply in the customer's language and dialect (friendly Egyptian Arabic if Arabic, English if English).\n"
+        f"6. Write `ai_message` in {'friendly Egyptian Arabic' if re.search('[\u0600-\u06FF]', user_prompt) else 'English only, not Arabic'}.\n"
         "7. Return ONLY a valid JSON object matching this schema:\n"
         "{\n"
         '  "product_ids": [<matched integer product IDs from the list, best first>],\n'
