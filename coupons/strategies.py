@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 
 class DiscountStrategy(ABC):
@@ -10,9 +10,10 @@ class DiscountStrategy(ABC):
 
 
 class PercentageDiscountStrategy(DiscountStrategy):
-    """Calculates discount as a percentage of the total."""
+    """A percentage of the total, rounded to whole piastres and never more than the total."""
     def calculate_discount(self, total: Decimal, discount_value: Decimal) -> Decimal:
-        return total * (discount_value / Decimal('100'))
+        amount = (total * discount_value / Decimal('100')).quantize(Decimal('0.01'), ROUND_HALF_UP)
+        return min(total, amount)
 
 
 class FixedDiscountStrategy(DiscountStrategy):

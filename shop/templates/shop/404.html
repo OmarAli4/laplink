@@ -1,25 +1,10 @@
 {% extends "shop/base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "404 — Signal Lost" %} | Lap Link{% endblock %}
+{% block title %}{% trans "Page not found" %} | Lap Link{% endblock %}
 
 {% block content %}
-<div class="bg-[#F5F5F7] min-h-[85vh] text-[#1D1D1F] py-16 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden flex items-center justify-center"
-     x-data="{
-        errorMsgs: [
-            '{% trans "SIGNAL_LOST: Target coordinate not found in Cyber Grid." %}',
-            '{% trans "QUANTUM_ERR: Path collapsed into a singularity." %}',
-            '{% trans "SYSTEM_WARN: Autonomous Guardian searching sector 404..." %}',
-            '{% trans "ROBOT_STATUS: Confused. Beep boop? Where is this page?" %}'
-        ],
-        activeMsg: '',
-        init() {
-            this.activeMsg = this.errorMsgs[Math.floor(Math.random() * this.errorMsgs.length)];
-            setInterval(() => {
-                this.activeMsg = this.errorMsgs[Math.floor(Math.random() * this.errorMsgs.length)];
-            }, 4000);
-        }
-     }">
+<div class="bg-[#F5F5F7] min-h-[85vh] text-[#1D1D1F] py-16 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden flex items-center justify-center">
 
     <!-- Interactive Static TV Canvas Background -->
     <canvas id="static-canvas" class="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none z-0"></canvas>
@@ -60,7 +45,7 @@
             <div class="text-emerald-700 space-y-1">
                 <div><span class="text-[#6E6E73]">[laplink@core ~]$</span> locate_page --uri="{{ request.path }}"</div>
                 <div class="text-rose-600 font-semibold">{% if LANGUAGE_CODE == 'ar' %}[خطأ 404] الصفحة غير موجودة{% else %}[ERROR 404] Page Not Found{% endif %}</div>
-                <div class="text-[#6E6E73] italic pt-1" x-text="activeMsg"></div>
+                <div class="text-[#6E6E73] pt-1">{% trans "We couldn’t find this page." %}</div>
             </div>
         </div>
 
@@ -71,7 +56,7 @@
                 <svg class="w-4 h-4 rtl:rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
-                {% trans "Recalibrate Navigation" %}
+                {% trans "Back to the home page" %}
             </a>
 
             <a href="{% url 'shop:product_list' %}"
@@ -108,7 +93,7 @@
             }
         }
         ctx.putImageData(imgData, 0, 0);
-        requestAnimationFrame(generateNoise);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(generateNoise);
     }
     generateNoise();
 })();

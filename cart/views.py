@@ -1,9 +1,29 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.views.decorators.http import require_POST
+import json
+
+from django.contrib import messages
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
 from shop.models import Product
-from .cart import Cart
+from .cart import MAX_QUANTITY, Cart
 from .forms import CartAddProductForm
+
+
+def _quantity_error(product, quantity):
+    """Why this quantity can't be in the cart, or None."""
+    if quantity > product.stock_quantity:
+        return _('Cannot add. Only %(count)s left in stock.') % {'count': product.stock_quantity}
+    if quantity > MAX_QUANTITY:
+        return _('You can order up to %(count)s of each product.') % {'count': MAX_QUANTITY}
+
+
+def _with_toast(response, message, kind):
+    response['HX-Trigger'] = json.dumps({'toast': {'message': message, 'type': kind}})
+    return response
 
 
 @require_POST
@@ -11,250 +31,120 @@ def cart_add(request, product_id):
     """
     Add a product to the cart.
 
-    HTMX behaviour:
-      - Returns ONLY the cart_counter partial (swapped into #cart-counter).
-      - Also sets HX-Trigger header to fire a 'toast' event for Alpine.js
-        notification.
-
-    Non-HTMX fallback:
-      - Redirects to the full cart detail page.
+    HTMX: returns the cart counter and a toast. Otherwise redirects to the cart,
+    or to checkout for "Buy now".
     """
     cart = Cart(request)
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, available=True)
     form = CartAddProductForm(request.POST)
+    in_cart = cart.cart.get(str(product.id), {}).get('quantity', 0)
+    buy_now = 'true' in (request.POST.get('buy_now'), request.GET.get('buy_now'))
+    is_htmx = request.headers.get('HX-Request')
 
-    if form.is_valid():
-        cd = form.cleaned_data
-        requested_qty = cd['quantity']
-        current_qty = cart.cart.get(str(product.id), {}).get('quantity', 0)
-        
-        if cd['override']:
-            new_total = requested_qty
-        else:
-            new_total = current_qty + requested_qty
-            
-        if new_total > product.stock_quantity:
-            # Send an error toast via HTMX
-            if request.headers.get('HX-Request'):
-                from django.http import HttpResponse
-                response = HttpResponse(status=204) # No content, just the header trigger
-                import json
-                response['HX-Trigger'] = json.dumps({
-                    'toast': {
-                        'message': _('Cannot add. Only %(count)s left in stock.') % {'count': product.stock_quantity},
-                        'type': 'error',
-                    }
-                })
-                return response
-            return redirect('cart:cart_detail')
+    if not form.is_valid():
+        error = _('Choose a quantity between 1 and %(count)s.') % {'count': MAX_QUANTITY}
+    else:
+        quantity, override = form.cleaned_data['quantity'], form.cleaned_data['override']
+        error = _quantity_error(product, quantity if override else in_cart + quantity)
+        if not error and not cart.add(product, quantity, override):
+            error = _('Maximum cart limit (50 items) reached.')
 
-        added = cart.add(
-            product=product,
-            quantity=requested_qty,
-            override_quantity=cd['override'],
-        )
-        if not added:
-            if request.headers.get('HX-Request'):
-                from django.http import HttpResponse
-                response = HttpResponse(status=204)
-                import json
-                response['HX-Trigger'] = json.dumps({
-                    'toast': {
-                        'message': _('Maximum cart limit (50 items) reached.'),
-                        'type': 'error',
-                    }
-                })
-                return response
-            return redirect('cart:cart_detail')
+    if error and not (buy_now and in_cart):  # "Buy now" on something already in the cart just checks out
+        if is_htmx:
+            return _with_toast(HttpResponse(status=204), error, 'error')
+        messages.error(request, error)
+        return redirect('cart:cart_detail')
 
-    # ── Check for Direct Buy Now Redirect ──
-    if request.POST.get('buy_now') == 'true' or request.GET.get('buy_now') == 'true':
-        if request.headers.get('HX-Request'):
-            from django.http import HttpResponse
-            from django.urls import reverse
-            response = HttpResponse(status=200)
+    if buy_now:
+        if is_htmx:
+            response = HttpResponse()
             response['HX-Redirect'] = reverse('orders:order_create')
             return response
         return redirect('orders:order_create')
 
-    # ── HTMX Request → return partial ──
-    if request.headers.get('HX-Request'):
-        response = render(
-            request,
-            'cart/partials/cart_counter.html',
-            {'cart': cart},
-        )
-        # Trigger Alpine.js toast notification via HTMX response header
-        import json
-        response['HX-Trigger'] = json.dumps({
-            'toast': {
-                'message': _('"%(name)s" added to cart!') % {'name': product.name},
-                'type': 'success',
-            }
-        })
-        return response
-
+    if is_htmx:
+        response = render(request, 'cart/partials/cart_counter.html', {'cart': cart})
+        return _with_toast(response, _('"%(name)s" added to cart!') % {'name': product.display_name}, 'success')
     return redirect('cart:cart_detail')
 
 
 @require_POST
 def cart_update(request, product_id):
-    """
-    Update the quantity of a product already in the cart.
-
-    HTMX: returns the cart table + summary partials.
-    """
+    """Set the quantity of a product already in the cart. HTMX gets the cart content back."""
     cart = Cart(request)
     product = get_object_or_404(Product, id=product_id)
     form = CartAddProductForm(request.POST)
 
-    if form.is_valid():
-        cd = form.cleaned_data
-        requested_qty = cd['quantity']
-        
-        if requested_qty > product.stock_quantity:
-            if request.headers.get('HX-Request'):
-                from django.http import HttpResponse
-                response = HttpResponse(status=204)
-                import json
-                response['HX-Trigger'] = json.dumps({
-                    'toast': {
-                        'message': _('Cannot update. Only %(count)s left in stock.') % {'count': product.stock_quantity},
-                        'type': 'error',
-                    }
-                })
-                return response
-            return redirect('cart:cart_detail')
-            
-        cart.add(
-            product=product,
-            quantity=requested_qty,
-            override_quantity=True,
-        )
+    if not form.is_valid():
+        error = _('Choose a quantity between 1 and %(count)s.') % {'count': MAX_QUANTITY}
+    else:
+        error = _quantity_error(product, form.cleaned_data['quantity'])
+        if not error:
+            cart.add(product, form.cleaned_data['quantity'], override_quantity=True)
 
     if request.headers.get('HX-Request'):
-        # Recompute coupon discount if one is applied
-        context = _build_cart_context(request, cart)
-        return render(
-            request,
-            'cart/partials/cart_content.html',
-            context,
-        )
-
+        response = render(request, 'cart/partials/cart_content.html', _build_cart_context(request, cart))
+        return _with_toast(response, error, 'error') if error else response
+    if error:
+        messages.error(request, error)
     return redirect('cart:cart_detail')
 
 
 @require_POST
 def cart_remove(request, product_id):
-    """
-    Remove a product from the cart entirely.
-
-    HTMX: returns the updated cart table + summary partials.
-    """
+    """Remove a product from the cart. HTMX gets the cart content back."""
     cart = Cart(request)
-    product = get_object_or_404(Product, id=product_id)
-    cart.remove(product)
-
+    cart.remove(get_object_or_404(Product, id=product_id))
     if request.headers.get('HX-Request'):
-        context = _build_cart_context(request, cart)
-        return render(
-            request,
-            'cart/partials/cart_content.html',
-            context,
-        )
-
+        return render(request, 'cart/partials/cart_content.html', _build_cart_context(request, cart))
     return redirect('cart:cart_detail')
 
 
 def cart_detail(request):
-    """
-    Display the full cart page.
-    Always returns the complete template (never a partial).
-    """
-    cart = Cart(request)
-    # Prepare override forms for each item
-    for item in cart:
-        item['update_quantity_form'] = CartAddProductForm(
-            initial={
-                'quantity': item['quantity'],
-                'override': True,
-            }
-        )
+    """Display the full cart page."""
+    return render(request, 'cart/detail.html', _build_cart_context(request, Cart(request)))
 
-    context = _build_cart_context(request, cart)
-    return render(request, 'cart/detail.html', context)
+
+def session_coupon(request):
+    """The coupon in the session if it can still be used. Clears it otherwise."""
+    from coupons.models import Coupon
+    coupon_id = request.session.get('coupon_id')
+    if not coupon_id:
+        return None
+    now = timezone.now()
+    coupon = Coupon.objects.filter(id=coupon_id, valid_from__lte=now, valid_to__gte=now, active=True).first()
+    if coupon and coupon.can_be_used():
+        return coupon
+    request.session['coupon_id'] = None
+    return None
 
 
 def _build_cart_context(request, cart):
-    """
-    Build the shared context dict used by both the full page
-    and partial templates. Handles coupon discount calculation.
-    """
-    from coupons.forms import CouponApplyForm
+    """Totals and coupon data shared by the cart, its partials and checkout."""
     from coupons.models import Coupon
-    from django.utils import timezone
+    from orders.shipping import FREE_SHIPPING_THRESHOLD, shipping_cost_for
 
     now = timezone.now()
-    coupon_apply_form = CouponApplyForm()
-    coupon = None
-    discount = 0
-    coupon_code = None
-
-    # Check if a coupon is stored in the session
-    coupon_id = request.session.get('coupon_id')
-    if coupon_id:
-        try:
-            candidate = Coupon.objects.get(
-                id=coupon_id,
-                valid_from__lte=now,
-                valid_to__gte=now,
-                active=True,
-            )
-            if candidate.can_be_used():
-                coupon = candidate
-                discount = coupon.discount
-                coupon_code = coupon.code
-            else:
-                request.session['coupon_id'] = None
-        except Coupon.DoesNotExist:
-            request.session['coupon_id'] = None
-
-    active_coupons = [
-        c for c in Coupon.objects.filter(
-            active=True,
-            valid_from__lte=now,
-            valid_to__gte=now,
-        )[:6]
-        if c.can_be_used()
-    ]
-
-    total_before_discount = cart.get_total_price()
-
-    if coupon:
-        discount_amount = coupon.get_discount_amount(total_before_discount)
-        total_after_discount = total_before_discount - discount_amount
-    else:
-        discount_amount = 0
-        total_after_discount = total_before_discount
-
-    # Re-attach update forms for iteration in partials
-    for item in cart:
-        if 'update_quantity_form' not in item:
-            item['update_quantity_form'] = CartAddProductForm(
-                initial={
-                    'quantity': item['quantity'],
-                    'override': True,
-                }
-            )
+    coupon = session_coupon(request)
+    subtotal = cart.get_total_price()
+    discount_amount = coupon.get_discount_amount(subtotal) if coupon else 0
+    total = subtotal - discount_amount
+    shipping_cost = shipping_cost_for(total, coupon)
 
     return {
         'cart': cart,
-        'coupon_apply_form': coupon_apply_form,
+        'is_htmx': bool(request.headers.get('HX-Request')),
         'coupon': coupon,
-        'coupon_code': coupon_code,
-        'discount': discount,
+        'coupon_code': coupon.code if coupon else None,
+        'discount': coupon.discount if coupon else 0,
         'discount_amount': discount_amount,
-        'total_before_discount': total_before_discount,
-        'total_after_discount': total_after_discount,
-        'active_coupons': active_coupons,
+        'total_before_discount': subtotal,
+        'total_after_discount': total,
+        'shipping_cost': shipping_cost,
+        'free_shipping_left': max(FREE_SHIPPING_THRESHOLD - total, 0) if shipping_cost else 0,
+        'grand_total': total + shipping_cost,
+        'active_coupons': [
+            c for c in Coupon.objects.filter(active=True, valid_from__lte=now, valid_to__gte=now)[:6]
+            if c.can_be_used()
+        ],
     }

@@ -1,11 +1,11 @@
 from django import forms
 
-PRODUCT_QUANTITY_CHOICES = [(i, str(i)) for i in range(1, 21)]
+from .cart import MAX_QUANTITY
 
 
 class CartAddProductForm(forms.Form):
     quantity = forms.TypedChoiceField(
-        choices=PRODUCT_QUANTITY_CHOICES,
+        choices=[(i, str(i)) for i in range(1, MAX_QUANTITY + 1)],
         coerce=int,
     )
     override = forms.BooleanField(

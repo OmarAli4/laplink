@@ -1,39 +1,8 @@
 {% extends "shop/base.html" %}
-{% load i18n %}
-
-{% block title %}{% trans "About Us" %} | Cybernetic HQ — Lap Link{% endblock %}
+{% load i18n l10n %}
 
 {% block extra_css %}
-<!-- Google Tech Monospace & Cyber Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
 <style>
-.font-cyber {
-    font-family: 'Orbitron', monospace, sans-serif;
-}
-.font-tech-mono {
-    font-family: 'Share Tech Mono', monospace;
-}
-
-/* Glowing Matrix Cursor Animation */
-@keyframes blinkCursor {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-}
-
-.terminal-cursor {
-    animation: blinkCursor 0.8s infinite;
-}
-
-/* Typography Glitch Effect - Optimized without clip rects to save GPU */
-.glitch-text {
-    position: relative;
-    display: inline-block;
-    text-shadow: 0 0 5px rgba(16,185,129,0.8);
-}
-
 /* Low-Poly Triangulation Canvas */
 #triangulation-canvas {
     width: 100%;
@@ -48,169 +17,61 @@
 {% endblock %}
 
 {% block content %}
-<div class="bg-[#F5F5F7] min-h-screen text-[#1D1D1F] py-16 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden"
-     x-data="{
-        terminalText: '',
-        fullText: 'SYS_INIT: Booting Lap Link Cybernetic Engine v4.2... Core Online. 100% Hardware Verified.',
-        charIdx: 0,
-        initTerminal() {
-            const timer = setInterval(() => {
-                if (this.charIdx < this.fullText.length) {
-                    this.terminalText += this.fullText[this.charIdx];
-                    this.charIdx++;
-                } else {
-                    clearInterval(timer);
-                }
-            }, 35);
-        }
-     }"
-     x-init="initTerminal()">
+<div class="bg-[#F5F5F7] min-h-screen text-[#1D1D1F] py-12 sm:py-16 px-4 sm:px-6 lg:px-8 font-sans relative overflow-hidden">
 
-    <div class="max-w-7xl mx-auto space-y-16 relative z-10">
-
-        <!-- 🖥️ TERMINAL TYPEWRITER CONSOLE BANNER -->
-        <div class="max-w-3xl mx-auto bg-white border border-black/[0.08] rounded-2xl p-4 font-tech-mono text-xs shadow-sm flex items-center gap-3">
-            <div class="flex items-center gap-1.5 shrink-0">
-                <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
-                <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
-                <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
-            </div>
-            <div class="text-emerald-700 font-semibold truncate flex-1">
-                <span class="text-[#6E6E73]">[laplink@core ~]$</span> <span x-text="terminalText"></span><span class="terminal-cursor text-emerald-600 font-bold">█</span>
-            </div>
-        </div>
+    <div class="max-w-7xl mx-auto space-y-14 relative z-10">
 
         <!-- 🚀 GAPLESS LOW-POLY TRIANGULATED FONT ASSEMBLY & DISPERSAL HERO -->
         <div class="relative text-center space-y-4 max-w-5xl mx-auto py-2">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/[0.08] text-[#111827] text-xs font-tech-mono font-bold uppercase tracking-widest mb-2">
-                <span>⚡</span>
-                <span class="glitch-text" data-text="GAPLESS LOW-POLY TRIANGULATION ENGINE">{% trans "GAPLESS LOW-POLY TRIANGULATION ENGINE" %}</span>
-            </div>
-
             <!-- Interactive Triangulation Canvas -->
             <div class="relative flex justify-center items-center my-2">
-                <canvas id="triangulation-canvas" title="Hover to disperse triangles!"></canvas>
+                <canvas id="triangulation-canvas" role="img" aria-label="Lap Link"></canvas>
             </div>
 
+            <h1 class="text-2xl sm:text-4xl font-extrabold font-display text-[#111827] tracking-tight">
+                {% if LANGUAGE_CODE == 'ar' %}Lap Link – متجر اكسسوارات لاب توب وموبايل في مصر{% else %}Lap Link – Laptop & Mobile Accessories in Egypt{% endif %}
+            </h1>
+
             <p class="text-[#6E6E73] text-base sm:text-lg leading-relaxed font-medium max-w-2xl mx-auto">
-                {% trans "We set out to build the world's most advanced, intelligent tech store. Where extreme performance meets seamless automation." %}
+                {% if LANGUAGE_CODE == 'ar' %}بنبيع شنط لاب توب وشواحن وكابلات وباور بانك وماوس وكيبورد وراوترات وتابلت رسم. اطلب أونلاين وادفع عند الاستلام أو عن طريق إنستاباي.{% else %}We sell laptop bags, chargers, cables, power banks, mice, keyboards, routers and drawing tablets. Order online and pay cash on delivery or by InstaPay.{% endif %}
             </p>
         </div>
 
-        <!-- ⚡ LIVE METRICS COUNTERS -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <div class="bg-white border border-black/[0.08] rounded-2xl p-5 text-center font-tech-mono shadow-sm hover:border-black/25 transition-colors">
-                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-cyber">99.99%</div>
-                <div class="text-[10px] text-[#6E6E73] uppercase tracking-widest mt-1">{% trans "UPTIME_STABILITY" %}</div>
+        <!-- Facts -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-4xl mx-auto">
+            <div class="bg-white border border-black/[0.08] rounded-3xl p-5 sm:p-6 text-center shadow-sm">
+                <div class="text-2xl sm:text-4xl font-extrabold font-display text-[#111827] tracking-tight">3</div>
+                <div class="text-xs sm:text-sm text-[#6E6E73] mt-1">{% if LANGUAGE_CODE == 'ar' %}فروع في القاهرة{% else %}shops in Cairo{% endif %}</div>
             </div>
-
-            <div class="bg-white border border-black/[0.08] rounded-2xl p-5 text-center font-tech-mono shadow-sm hover:border-black/25 transition-colors">
-                <div class="text-2xl sm:text-3xl font-extrabold text-[#111827] font-cyber">&lt;50ms</div>
-                <div class="text-[10px] text-[#6E6E73] uppercase tracking-widest mt-1">{% trans "DISPATCH_LATENCY" %}</div>
-            </div>
-
-            <div class="bg-white border border-black/[0.08] rounded-2xl p-5 text-center font-tech-mono shadow-sm hover:border-black/25 transition-colors">
-                <div class="text-2xl sm:text-3xl font-extrabold text-[#111827] font-cyber">100%</div>
-                <div class="text-[10px] text-[#6E6E73] uppercase tracking-widest mt-1">{% trans "GENUINE_SEAL" %}</div>
-            </div>
-
-            <div class="bg-white border border-black/[0.08] rounded-2xl p-5 text-center font-tech-mono shadow-sm hover:border-black/25 transition-colors">
-                <div class="text-2xl sm:text-3xl font-extrabold text-[#111827] font-cyber">{% if LANGUAGE_CODE == 'ar' %}سنتين{% else %}2-YEAR{% endif %}</div>
-                <div class="text-[10px] text-[#6E6E73] uppercase tracking-widest mt-1">{% trans "QUANTUM_WARRANTY" %}</div>
+            <div class="bg-white border border-black/[0.08] rounded-3xl p-5 sm:p-6 text-center shadow-sm">
+                <div class="text-2xl sm:text-4xl font-extrabold font-display text-[#111827] tracking-tight">{{ product_count }}</div>
+                <div class="text-xs sm:text-sm text-[#6E6E73] mt-1">{% if LANGUAGE_CODE == 'ar' %}منتج على الموقع{% else %}products online{% endif %}</div>
             </div>
         </div>
 
-        <!-- 🤖 INTERACTIVE ROBOT CORE & HUD MATRIX -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <!-- Shops -->
+        <section aria-labelledby="about-shops">
+            <h2 id="about-shops" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight font-display text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}زورنا.{% else %}Visit us.{% endif %}</h2>
+            <p class="mt-2 mb-6 text-sm sm:text-lg text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}فرع في مصر الجديدة وفرعين في القاهرة الجديدة.{% else %}One shop in Heliopolis and two in New Cairo.{% endif %}</p>
+            {% include "shop/partials/branch_cards.html" %}
+        </section>
 
-            <!-- Left: Robot Mascot Core -->
-            <div class="relative bg-white border border-black/[0.08] rounded-3xl p-8 shadow-sm flex flex-col items-center justify-center text-center overflow-hidden group">
-
-                <!-- Rotating HUD Ring -->
-                <div class="relative w-64 h-64 flex items-center justify-center my-6">
-                    <div class="absolute inset-0 border-2 border-dashed border-black/15 rounded-full animate-spin duration-[20s]"></div>
-                    <div class="absolute inset-4 border border-black/10 rounded-full animate-ping duration-[3s]"></div>
-
-                    <!-- Robot Mascot Avatar -->
-                    <div class="w-40 h-40 rounded-full bg-[#F5F5F7] border border-black/[0.12] flex flex-col items-center justify-center shadow-sm relative z-10 transition-transform duration-500 group-hover:scale-110">
-                        <svg class="w-20 h-20 text-white" viewBox="0 0 100 100" fill="none">
-                            <line x1="50" y1="15" x2="50" y2="25" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
-                            <circle cx="50" cy="12" r="5" fill="#10b981" class="animate-ping"/>
-                            <rect x="26" y="24" width="48" height="34" rx="10" fill="#111827" stroke="#111827" stroke-width="3"/>
-                            <circle cx="40" cy="38" r="5" fill="#10b981"/>
-                            <circle cx="60" cy="38" r="5" fill="#10b981"/>
-                            <path d="M 50 38 L 53 45 L 47 45 Z" fill="#FFFFFF" class="animate-pulse"/>
-                            <path d="M 38 48 Q 50 56 62 48" stroke="#10b981" stroke-width="3" stroke-linecap="round" fill="none"/>
-                            <rect x="30" y="62" width="40" height="30" rx="8" fill="#1D1D1F" stroke="#111827" stroke-width="3"/>
-                        </svg>
-                    </div>
-                </div>
-
-                <div class="space-y-2 relative z-10">
-                    <div class="text-xs font-tech-mono text-emerald-700 font-bold uppercase tracking-widest">{% if LANGUAGE_CODE == 'ar' %}الحالة: متصل • النظام جاهز{% else %}STATUS: ONLINE • SYSTEM_READY{% endif %}</div>
-                    <h3 class="font-cyber text-xl font-bold text-[#111827] uppercase tracking-wider">{% trans "Autonomous Tech Guardian" %}</h3>
-                    <p class="text-xs text-[#6E6E73] max-w-sm font-medium">{% trans "Monitoring 100% genuine inventory, real-time dispatch, and 2-year warranty validation 24/7." %}</p>
-                </div>
-            </div>
-
-            <!-- Right: Directives -->
-            <div class="space-y-6">
-                <div class="p-6 rounded-3xl bg-white border border-black/[0.08] shadow-sm hover:border-black/25 transition-colors duration-300 group">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] flex items-center justify-center text-xl shrink-0">🤖</div>
-                        <div>
-                            <div class="text-[10px] font-tech-mono font-bold text-[#6E6E73] uppercase tracking-widest">{% if LANGUAGE_CODE == 'ar' %}الركيزة الأولى{% else %}DIRECTIVE_01{% endif %}</div>
-                            <h4 class="font-cyber text-base sm:text-lg font-bold text-[#111827] mt-0.5">{% trans "AI-Curated Flagship Hardware" %}</h4>
-                            <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">{% trans "Every laptop, smartphone, and audio device in our store undergoes rigorous algorithmic quality checks before listing." %}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-6 rounded-3xl bg-white border border-black/[0.08] shadow-sm hover:border-black/25 transition-colors duration-300 group">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] flex items-center justify-center text-xl shrink-0">⚡</div>
-                        <div>
-                            <div class="text-[10px] font-tech-mono font-bold text-[#6E6E73] uppercase tracking-widest">{% if LANGUAGE_CODE == 'ar' %}الركيزة الثانية{% else %}DIRECTIVE_02{% endif %}</div>
-                            <h4 class="font-cyber text-base sm:text-lg font-bold text-[#111827] mt-0.5">{% trans "Instant Autonomous Dispatch" %}</h4>
-                            <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">{% trans "Orders are processed asynchronously in sub-50ms threads and sealed for fast express delivery." %}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-6 rounded-3xl bg-white border border-black/[0.08] shadow-sm hover:border-black/25 transition-colors duration-300 group">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] flex items-center justify-center text-xl shrink-0">🛡️</div>
-                        <div>
-                            <div class="text-[10px] font-tech-mono font-bold text-[#6E6E73] uppercase tracking-widest">{% if LANGUAGE_CODE == 'ar' %}الركيزة الثالثة{% else %}DIRECTIVE_03{% endif %}</div>
-                            <h4 class="font-cyber text-base sm:text-lg font-bold text-[#111827] mt-0.5">{% trans "Quantum Warranty Shield" %}</h4>
-                            <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">{% trans "Backed by official 2-year manufacturer guarantees and 100% original hardware verification." %}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- Map: only shops with a confirmed position -->
+        {% for branch in branches %}{% if branch.geo %}
+        <div class="h-[320px] sm:h-[380px] rounded-3xl overflow-hidden border border-black/[0.08] bg-white shadow-sm">
+            <iframe src="https://maps.google.com/maps?q={{ branch.geo.0|unlocalize }},{{ branch.geo.1|unlocalize }}&z=15&hl={{ LANGUAGE_CODE }}&output=embed"
+                    title="{% trans 'Map' %}: {{ branch.name }}" class="w-full h-full border-0" loading="lazy" allowfullscreen></iframe>
         </div>
+        {% endif %}{% endfor %}
 
-        <!-- 🗺️ GPS MAP FRAME -->
-        <div class="bg-white border border-black/[0.08] rounded-3xl p-6 space-y-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/[0.08] pb-4">
-                <div>
-                    <span class="text-[10px] font-tech-mono font-bold text-[#6E6E73] uppercase tracking-widest">{% if LANGUAGE_CODE == 'ar' %}موقع المقر الرئيسي{% else %}HQ_COORDINATES{% endif %}</span>
-                    <h3 class="font-cyber text-lg font-bold text-[#111827] uppercase tracking-wider">{% trans "Lap Link Cybernetics Operations Hub" %}</h3>
-                </div>
-                <div class="text-xs font-tech-mono text-[#6E6E73] font-bold">LAT: 30.0924° N • LONG: 31.3147° E</div>
+        <!-- Contact -->
+        <section class="bg-white border border-black/[0.08] rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div>
+                <h2 class="text-xl sm:text-3xl font-extrabold font-display text-[#111827] tracking-tight">{% if LANGUAGE_CODE == 'ar' %}عندك سؤال؟{% else %}Have a question?{% endif %}</h2>
+                <p class="mt-1 text-sm text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}ابعتلنا على واتساب على <span dir="ltr">01009019079</span>.{% else %}Message us on WhatsApp at 01009019079.{% endif %}</p>
             </div>
-
-            <div class="w-full h-[380px] rounded-2xl overflow-hidden border border-black/[0.08] shadow-sm relative">
-                <iframe
-                    src="https://maps.google.com/maps?q=30.0924472,31.3147667&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                    width="100%"
-                    height="100%"
-                    style="border:0; "
-                    allowfullscreen=""
-                    loading="lazy">
-                </iframe>
-            </div>
-        </div>
+            <a href="https://wa.me/201009019079" target="_blank" rel="noopener noreferrer" class="press inline-flex justify-center px-6 py-3.5 rounded-full bg-[#111827] hover:bg-black text-white text-sm font-bold shadow-sm shrink-0">{% trans "Ask us on WhatsApp" %}</a>
+        </section>
 
     </div>
 </div>
@@ -238,7 +99,7 @@
     function generateGaplessTriangles() {
         offCtx.clearRect(0, 0, width, height);
         offCtx.fillStyle = '#ffffff';
-        offCtx.font = '900 90px "Orbitron", Arial, sans-serif';
+        offCtx.font = '900 100px "Outfit", Arial, sans-serif';
         offCtx.textAlign = 'center';
         offCtx.textBaseline = 'middle';
         
@@ -303,7 +164,7 @@
         }
     }
 
-    // Generate with fallback font first, then regenerate when Orbitron loads
+    // Generate with fallback font first, then regenerate when Outfit loads
     generateGaplessTriangles();
     if (document.fonts) {
         document.fonts.ready.then(() => {
@@ -372,7 +233,7 @@
         checkAnimation();
     });
 
-    function checkAnimation() {
+    let checkAnimation = function () {
         const shouldAnimate = isCanvasVisible && isTabVisible;
         if (shouldAnimate && !isAnimating) {
             isAnimating = true;
@@ -380,13 +241,13 @@
         } else if (!shouldAnimate && isAnimating) {
             isAnimating = false;
         }
-    }
+    };
 
     function animateGaplessTriangles() {
         if (!isAnimating) return;
 
         // Fill solid background to avoid alpha blending overhead
-        ctx.fillStyle = '#f8fafc'; // zinc-950
+        ctx.fillStyle = '#F5F5F7'; // the page background
         ctx.fillRect(0, 0, width, height);
 
         for (let i = 0; i < triangles.length; i++) {

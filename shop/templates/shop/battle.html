@@ -1,7 +1,7 @@
 {% extends "shop/base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Product Battle Arena" %} | Lap Link{% endblock %}
+{% block title %}{% trans "Compare Products" %} | Lap Link{% endblock %}
 
 {% block content %}
 
@@ -51,15 +51,18 @@
         },
 
         async fetchAIVerdict() {
-            if (!this.productAId || !this.productBId || this.productAId === this.productBId) {
+            if (!{{ ai_enabled|yesno:'true,false' }} || !this.productAId || !this.productBId || this.productAId === this.productBId) {
                 this.aiVerdict = null;
                 return;
             }
             this.loadingAI = true;
             this.aiError = null;
             try {
-                const url = `{% url 'shop:battle_ai_verdict' %}?product_a_id=${encodeURIComponent(this.productAId)}&product_b_id=${encodeURIComponent(this.productBId)}`;
-                const res = await fetch(url);
+                const res = await fetch('{% url 'shop:battle_ai_verdict' %}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ product_a_id: this.productAId, product_b_id: this.productBId })
+                });
                 const data = await res.json();
                 if (data.success && data.duel) {
                     this.aiVerdict = data.duel;
@@ -129,13 +132,13 @@
         <!-- Banner Header -->
         <div class="text-center space-y-3">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/[0.08] text-[#111827] text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
-                <span class="animate-pulse">⚔️</span> {% trans "AI HARDWARE DUEL ARENA" %}
+                <span class="animate-pulse">⚔️</span> {% trans "Side by side" %}
             </div>
             <h1 class="text-3xl sm:text-5xl font-black text-[#111827] font-display tracking-tight">
-                {% trans "Product Battle Mode" %}
+                {% trans "Compare Products" %}
             </h1>
             <p class="text-[#6E6E73] text-sm max-w-xl mx-auto font-medium">
-                {% trans "Compare two flagship devices in the same category head-to-head with live Google Gemini AI technical referee verdict." %}
+                {% trans "Pick two products from the same category and see how they differ." %}
             </p>
         </div>
 
@@ -178,7 +181,7 @@
                 <div>
                     <div class="flex items-center justify-between border-b border-black/[0.06] pb-4 mb-4">
                         <span class="px-3 py-1 bg-[#111827] text-white rounded-full text-xs font-mono font-bold uppercase">
-                            {% trans "CONTENDER A" %}
+                            {% trans "First product" %}
                         </span>
                         <template x-if="aiVerdict && aiVerdict.winner === 'A'">
                             <span class="text-emerald-700 font-bold text-xs uppercase tracking-widest flex items-center gap-1">
@@ -193,9 +196,9 @@
                     <!-- Category-Restricted Dropdown A -->
                     <div class="mb-5">
                         <label class="block text-xs font-mono text-[#6E6E73] mb-1.5 uppercase tracking-wider">
-                            {% trans "Select Contender A:" %} <span class="text-[#111827] font-semibold">({% if request.LANGUAGE_CODE == 'ar' and selected_category.name_ar %}{{ selected_category.name_ar }}{% else %}{{ selected_category.name }}{% endif %})</span>
+                            {% trans "First product:" %} <span class="text-[#111827] font-semibold">({% if request.LANGUAGE_CODE == 'ar' and selected_category.name_ar %}{{ selected_category.name_ar }}{% else %}{{ selected_category.name }}{% endif %})</span>
                         </label>
-                        <select x-model="productAId" @change="fetchProductA(productAId)"
+                        <select x-model="productAId" aria-label="{% trans 'First product' %}" @change="fetchProductA(productAId)"
                                 class="w-full bg-[#F5F5F7] border border-black/[0.1] text-[#111827] text-xs sm:text-sm rounded-2xl px-3.5 py-2.5 focus:outline-none focus:border-[#111827] focus:bg-white font-medium">
                             {% for p in products %}
                                 <option value="{{ p.id }}" {% if p.id == product_a.id %}selected{% endif %}>
@@ -217,7 +220,7 @@
                                 </template>
                             </div>
                             <div>
-                                <h3 class="font-display font-extrabold text-base sm:text-lg text-[#111827]" dir="auto" x-text="productA.name"></h3>
+                                <h2 class="font-display font-extrabold text-base sm:text-lg text-[#111827]" dir="auto" x-text="productA.name"></h2>
                                 <div class="text-[#111827] font-mono font-extrabold text-2xl mt-1" x-text="productA.formatted_price"></div>
                             </div>
                         </div>
@@ -230,7 +233,7 @@
                         <a :href="productA.url" class="py-2.5 bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#111827] rounded-full text-xs font-bold border border-black/[0.08] text-center transition-colors">
                             {% trans "Details" %} {% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}
                         </a>
-                        <form :action="`/cart/add/${productA.id}/`" method="POST" class="w-full">
+                        <form :action="'{% url 'cart:cart_add' 999999 %}'.replace('999999', productA.id)" method="POST" class="w-full">
                             {% csrf_token %}
                             <input type="hidden" name="quantity" value="1">
                             <input type="hidden" name="override" value="False">
@@ -250,7 +253,7 @@
                 <div>
                     <div class="flex items-center justify-between border-b border-black/[0.06] pb-4 mb-4">
                         <span class="px-3 py-1 bg-[#F5F5F7] text-[#111827] border border-black/[0.1] rounded-full text-xs font-mono font-bold uppercase">
-                            {% trans "CONTENDER B" %}
+                            {% trans "Second product" %}
                         </span>
                         <template x-if="aiVerdict && aiVerdict.winner === 'B'">
                             <span class="text-emerald-700 font-bold text-xs uppercase tracking-widest flex items-center gap-1">
@@ -265,9 +268,9 @@
                     <!-- Category-Restricted Dropdown B -->
                     <div class="mb-5">
                         <label class="block text-xs font-mono text-[#6E6E73] mb-1.5 uppercase tracking-wider">
-                            {% trans "Select Contender B:" %} <span class="text-[#111827] font-semibold">({% if request.LANGUAGE_CODE == 'ar' and selected_category.name_ar %}{{ selected_category.name_ar }}{% else %}{{ selected_category.name }}{% endif %})</span>
+                            {% trans "Second product:" %} <span class="text-[#111827] font-semibold">({% if request.LANGUAGE_CODE == 'ar' and selected_category.name_ar %}{{ selected_category.name_ar }}{% else %}{{ selected_category.name }}{% endif %})</span>
                         </label>
-                        <select x-model="productBId" @change="fetchProductB(productBId)"
+                        <select x-model="productBId" aria-label="{% trans 'Second product' %}" @change="fetchProductB(productBId)"
                                 class="w-full bg-[#F5F5F7] border border-black/[0.1] text-[#111827] text-xs sm:text-sm rounded-2xl px-3.5 py-2.5 focus:outline-none focus:border-[#111827] focus:bg-white font-medium">
                             {% for p in products %}
                                 <option value="{{ p.id }}" {% if p.id == product_b.id %}selected{% endif %}>
@@ -289,7 +292,7 @@
                                 </template>
                             </div>
                             <div>
-                                <h3 class="font-display font-extrabold text-base sm:text-lg text-[#111827]" dir="auto" x-text="productB.name"></h3>
+                                <h2 class="font-display font-extrabold text-base sm:text-lg text-[#111827]" dir="auto" x-text="productB.name"></h2>
                                 <div class="text-[#111827] font-mono font-extrabold text-2xl mt-1" x-text="productB.formatted_price"></div>
                             </div>
                         </div>
@@ -302,7 +305,7 @@
                         <a :href="productB.url" class="py-2.5 bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#111827] rounded-full text-xs font-bold border border-black/[0.08] text-center transition-colors">
                             {% trans "Details" %} {% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}
                         </a>
-                        <form :action="`/cart/add/${productB.id}/`" method="POST" class="w-full">
+                        <form :action="'{% url 'cart:cart_add' 999999 %}'.replace('999999', productB.id)" method="POST" class="w-full">
                             {% csrf_token %}
                             <input type="hidden" name="quantity" value="1">
                             <input type="hidden" name="override" value="False">
@@ -317,6 +320,7 @@
 
         </div>
 
+        {% if ai_enabled %}
         <!-- GEMINI AI REFEREE DUEL VERDICT CARD -->
         <div class="bg-white border border-black/[0.08] rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm relative overflow-hidden text-[#1D1D1F]">
 
@@ -325,12 +329,12 @@
                     <span class="text-2xl">🤖</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-extrabold text-[#111827] font-display uppercase tracking-wider flex items-center gap-2">
-                            {% trans "AI Referee Duel Verdict" %}
+                            {% trans "AI Comparison" %}
                             <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-mono font-bold tracking-widest">
                                 GOOGLE GEMINI
                             </span>
                         </h2>
-                        <p class="text-xs text-[#6E6E73]">{% trans "Live unbiased hardware showdown analysis" %}</p>
+                        <p class="text-xs text-[#6E6E73]">{% trans "A quick side-by-side look" %}</p>
                     </div>
                 </div>
 
@@ -338,7 +342,7 @@
                         :disabled="loadingAI"
                         class="px-4 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#111827] text-xs font-bold transition-all flex items-center gap-2 border border-black/[0.08] disabled:opacity-50">
                     <span :class="{ 'animate-spin': loadingAI }">🔄</span>
-                    <span>{% trans "Re-Analyze Duel" %}</span>
+                    <span>{% trans "Compare Again" %}</span>
                 </button>
             </div>
 
@@ -354,7 +358,8 @@
             </div>
 
             <!-- AI Verdict Display -->
-            <div x-show="aiVerdict && !loadingAI" x-cloak class="space-y-6">
+            <template x-if="aiVerdict && !loadingAI">
+            <div class="space-y-6">
 
                 <!-- Winner Announcement Banner -->
                 <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -364,7 +369,7 @@
                         </div>
                         <div>
                             <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-700 font-mono">
-                                {% trans "JUDGE'S OFFICIAL WINNER" %}
+                                {% trans "Our Pick" %}
                             </div>
                             <div class="text-lg sm:text-xl font-extrabold text-[#111827]" x-text="aiVerdict.winner_name"></div>
                         </div>
@@ -372,10 +377,10 @@
 
                     <div class="flex items-center gap-2 font-mono text-xs font-bold">
                         <span class="px-3 py-1.5 rounded-full bg-[#111827] text-white"
-                              x-text="`{% if LANGUAGE_CODE == 'ar' %}الطرف الأول{% else %}Contender A{% endif %}: ${aiVerdict.score_a} {% if LANGUAGE_CODE == 'ar' %}نقطة{% else %}pts{% endif %}`"></span>
+                              x-text="`{% if LANGUAGE_CODE == 'ar' %}المنتج الأول{% else %}Product A{% endif %}: ${aiVerdict.score_a} {% if LANGUAGE_CODE == 'ar' %}نقطة{% else %}pts{% endif %}`"></span>
                         <span class="text-[#6E6E73] font-sans font-black">VS</span>
                         <span class="px-3 py-1.5 rounded-full bg-white text-[#111827] border border-black/15"
-                              x-text="`{% if LANGUAGE_CODE == 'ar' %}الطرف الثاني{% else %}Contender B{% endif %}: ${aiVerdict.score_b} {% if LANGUAGE_CODE == 'ar' %}نقطة{% else %}pts{% endif %}`"></span>
+                              x-text="`{% if LANGUAGE_CODE == 'ar' %}المنتج التاني{% else %}Product B{% endif %}: ${aiVerdict.score_b} {% if LANGUAGE_CODE == 'ar' %}نقطة{% else %}pts{% endif %}`"></span>
                     </div>
                 </div>
 
@@ -420,7 +425,7 @@
                     <!-- Contender A Strengths & Best For -->
                     <div class="p-4 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] space-y-3">
                         <div class="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
-                            <span>✔</span> <span x-text="productA ? productA.name : 'Contender A'"></span>
+                            <span>✔</span> <span x-text="productA ? productA.name : 'A'"></span>
                         </div>
                         <template x-if="aiVerdict.strengths_a && aiVerdict.strengths_a.length">
                             <ul class="space-y-1">
@@ -443,7 +448,7 @@
                     <!-- Contender B Strengths & Best For -->
                     <div class="p-4 rounded-2xl bg-white border border-black/[0.1] space-y-3">
                         <div class="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
-                            <span>✔</span> <span x-text="productB ? productB.name : 'Contender B'"></span>
+                            <span>✔</span> <span x-text="productB ? productB.name : 'B'"></span>
                         </div>
                         <template x-if="aiVerdict.strengths_b && aiVerdict.strengths_b.length">
                             <ul class="space-y-1">
@@ -466,8 +471,10 @@
                 </div>
 
             </div>
+            </template>
 
         </div>
+        {% endif %}
 
         <!-- DETAILED SPEC MATRIX -->
         <div class="bg-white border border-black/[0.08] rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm text-[#1D1D1F]">

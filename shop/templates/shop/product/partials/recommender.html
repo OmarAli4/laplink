@@ -16,7 +16,7 @@
             {% endif %}
             {% if product.image %}
             <img src="{{ product.image.url }}"
-                 alt="{{ product.name }}"
+                 alt="{{ product.display_name }}"
                  class="w-full h-full object-contain group-hover:scale-105
                         transition-transform duration-500"
                  loading="lazy">
@@ -35,7 +35,7 @@
         <div class="p-3">
             <h3 class="text-xs sm:text-sm font-medium text-[#1D1D1F] group-hover:text-[#0066CC]
                        transition-colors line-clamp-1">
-                {{ product.name }}
+                {{ product.display_name }}
             </h3>
             <div class="mt-1 flex items-baseline gap-1.5">
                 <span class="text-sm font-bold text-[#111827] font-mono">

@@ -1,5 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+from coupons.admin_forms import PercentageForm
 from .models import FlashSale, CouponBatch
 
 @admin.action(description="Apply flash sale to products now")
@@ -10,6 +11,7 @@ def trigger_flash_sale_apply(modeladmin, request, queryset):
 
 @admin.register(FlashSale)
 class FlashSaleAdmin(ModelAdmin):
+    form = PercentageForm
     list_display = ['name', 'discount_percentage', 'start_time', 'end_time', 'is_active']
     list_filter = ['is_active', 'start_time']
     search_fields = ['name']
@@ -24,6 +26,7 @@ def trigger_coupon_generation(modeladmin, request, queryset):
 
 @admin.register(CouponBatch)
 class CouponBatchAdmin(ModelAdmin):
+    form = PercentageForm
     list_display = ['name', 'prefix', 'quantity', 'discount_percentage', 'generated']
     list_filter = ['generated']
     actions = [trigger_coupon_generation]

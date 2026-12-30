@@ -1,4 +1,6 @@
 import re
+import uuid
+from pathlib import PurePath
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Order
@@ -35,6 +37,11 @@ EGYPT_GOVERNORATES = [
 ]
 
 
+def private_receipt_name(upload):
+    """Replace the customer's file name, so a receipt's address can't be guessed."""
+    upload.name = f'{uuid.uuid4().hex}{PurePath(upload.name).suffix.lower()}'
+
+
 class OrderCreateForm(forms.ModelForm):
     phone = forms.CharField(
         max_length=30,
@@ -42,11 +49,9 @@ class OrderCreateForm(forms.ModelForm):
         label=_("رقم الموبايل (Mobile / WhatsApp)"),
         widget=forms.TextInput(attrs={'placeholder': '01009019079', 'dir': 'ltr'})
     )
-    city = forms.CharField(
-        max_length=100,
-        required=True,
+    city = forms.ChoiceField(
+        choices=EGYPT_GOVERNORATES,
         label=_("المحافظة (Governorate)"),
-        widget=forms.Select(choices=EGYPT_GOVERNORATES)
     )
 
     class Meta:
@@ -77,16 +82,27 @@ class OrderCreateForm(forms.ModelForm):
         self.fields['instapay_reference'].required = False
         self.fields['payment_proof'].required = False
 
-    def clean_phone(self):
-        raw_phone = self.cleaned_data.get('phone', '')
-        digits = re.sub(r'\D', '', raw_phone)
+    @staticmethod
+    def normalize_phone(value):
+        """01XXXXXXXXX for any way of writing an Egyptian mobile number, or None."""
+        digits = ''.join(str(int(c)) for c in value or '' if c.isdecimal())
         if digits.startswith('0020'):
             digits = '0' + digits[4:]
         elif digits.startswith('20') and len(digits) == 12:
             digits = '0' + digits[2:]
-        if not re.match(r'^01[0125][0-9]{8}$', digits):
-            raise forms.ValidationError(_("يرجى إدخال رقم موبايل مصري صحيح مكون من 11 رقم (مثال: 01012345678)."))
-        return digits
+        return digits if re.fullmatch(r'01[0125][0-9]{8}', digits) else None
+
+    def clean_phone(self):
+        phone = self.normalize_phone(self.cleaned_data.get('phone', ''))
+        if not phone:
+            raise forms.ValidationError(_('Enter a valid 11-digit Egyptian mobile number, like 01012345678.'))
+        return phone
+
+    def clean_payment_proof(self):
+        proof = self.cleaned_data.get('payment_proof')
+        if proof:
+            private_receipt_name(proof)
+        return proof
 
     def clean_payment_method(self):
         pm = self.cleaned_data.get('payment_method')

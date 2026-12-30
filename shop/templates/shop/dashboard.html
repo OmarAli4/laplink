@@ -1,7 +1,7 @@
 {% extends "shop/base.html" %}
 {% load i18n %}
 
-{% block title %}Dashboard | Lap Link{% endblock %}
+{% block title %}{% trans "My Dashboard" %} | Lap Link{% endblock %}
 
 {% block content %}
 <div class="bg-[#F5F5F7] min-h-screen pt-12 pb-24 relative overflow-hidden text-[#1D1D1F]">
@@ -91,7 +91,7 @@
                                     <td class="py-5 px-2 text-sm">
                                         {% if order.status == 'pending' %}
                                             <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border border-amber-300 text-amber-800 bg-amber-50">
-                                                {% trans "Pending" %}
+                                                {{ order.status_label }}
                                             </span>
                                         {% elif order.status == 'processing' %}
                                             <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border border-black/15 text-[#111827] bg-[#F5F5F7]">
@@ -111,7 +111,7 @@
                                             </span>
                                         {% else %}
                                             <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border border-black/10 text-[#6E6E73] bg-[#F5F5F7]">
-                                                {{ order.get_status_display }}
+                                                {{ order.status_label }}
                                             </span>
                                         {% endif %}
                                     </td>

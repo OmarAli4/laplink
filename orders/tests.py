@@ -36,7 +36,7 @@ class CheckoutAndInstaPayTests(TestCase):
             'city': 'القاهرة - Cairo',
             'address': 'مدينة نصر، شارع عباس العقاد',
             'payment_method': 'cod',
-        })
+        }, follow=True)
         self.assertEqual(resp.status_code, 200)
         order = Order.objects.first()
         self.assertIsNotNone(order)
@@ -56,7 +56,7 @@ class CheckoutAndInstaPayTests(TestCase):
             'address': 'الدقي، شارع التحرير',
             'payment_method': 'instapay',
             'instapay_reference': 'omar@instapay',
-        })
+        }, follow=True)
         self.assertEqual(resp.status_code, 200)
         order = Order.objects.first()
         self.assertEqual(order.phone, '01009019079')

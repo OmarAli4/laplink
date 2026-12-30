@@ -1,18 +1,47 @@
 import os
+import sys
+import tempfile
 from pathlib import Path
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.templatetags.static import static
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-laplink-local-dev-key-9#q2k8v$p@1z')
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
+# Railway sets RAILWAY_ENVIRONMENT. There, unsafe development defaults stop the app instead of
+# silently exposing debug pages or signing sessions with the public key below.
+ON_RAILWAY = bool(os.getenv('RAILWAY_ENVIRONMENT'))
+RAILWAY_DOMAIN = os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip()
+
+SECRET_KEY = os.getenv('SECRET_KEY', '' if ON_RAILWAY else 'django-insecure-laplink-local-dev-key-9#q2k8v$p@1z')
+DEBUG = os.getenv('DEBUG', 'False' if ON_RAILWAY else 'True') == 'True'
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', RAILWAY_DOMAIN if ON_RAILWAY else '*').split(',') if h.strip()]
+
+if ON_RAILWAY:
+    if not SECRET_KEY:
+        raise ImproperlyConfigured('Set the SECRET_KEY variable in Railway.')
+    if DEBUG:
+        raise ImproperlyConfigured('Set DEBUG=False in Railway.')
+    if not ALLOWED_HOSTS:
+        raise ImproperlyConfigured('Set ALLOWED_HOSTS in Railway to the store domain.')
+    ALLOWED_HOSTS.append('healthcheck.railway.app')
+
+# Public address used in canonicals, hreflang, the sitemap and structured data,
+# e.g. https://www.example.com. When empty, the current host is used.
+SITE_URL = os.getenv('SITE_URL', RAILWAY_DOMAIN).strip().rstrip('/')
+if SITE_URL and '://' not in SITE_URL:
+    SITE_URL = f'https://{SITE_URL}'
+if SITE_URL and '://' not in SITE_URL:
+    SITE_URL = f'https://{SITE_URL}'
+
+# Privacy and terms are drafts: visible locally, hidden live until the owner approves them.
+LEGAL_PAGES_APPROVED = os.getenv('LEGAL_PAGES_APPROVED', 'False') == 'True'
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -40,6 +69,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'django.contrib.sitemaps',
     'django.contrib.staticfiles',
     # Third-party
     'anymail',
@@ -57,6 +87,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'shop.middleware.permissions_policy',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
@@ -65,6 +98,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'shop.seo.RobotsHeaderMiddleware',
 ]
 
 LOGIN_URL = 'shop:login'
@@ -87,6 +121,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'cart.context_processors.cart',
                 'shop.context_processors.category_navbar',
+                'shop.context_processors.store',
             ],
         },
     },
@@ -115,7 +150,8 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{DATA_DIR / 'db.sqlite3'}",
-        conn_max_age=600
+        conn_max_age=600,
+        conn_health_checks=True,
     )
 }
 
@@ -127,7 +163,8 @@ LANGUAGES = [
 LOCALE_PATHS = [
     BASE_DIR / 'locale',
 ]
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Cairo'
+FORMAT_MODULE_PATH = ['myshop.formats']
 USE_I18N = True
 USE_TZ = True
 
@@ -148,16 +185,25 @@ STORAGES = {
 MEDIA_URL = '/media/'
 # If volume is mounted directly at /app/media, store media files directly in DATA_DIR
 MEDIA_ROOT = DATA_DIR if DATA_DIR.name == 'media' else DATA_DIR / 'media'
+# On Railway the database and receipts can share this folder, so only these subfolders are public.
+PUBLIC_MEDIA_PREFIXES = ('products/', 'banners/', 'brands/')
+BACKUP_DIR = DATA_DIR / 'backups'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Cache settings
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
-    }
-}
+# Limits and the search index must be shared by all server processes:
+# Redis when REDIS_URL is set, otherwise files. One local dev process can use memory.
+if os.getenv('REDIS_URL'):
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': os.environ['REDIS_URL']}}
+elif DEBUG:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'unique-snowflake'}}
+else:
+    CACHES = {'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': Path(tempfile.gettempdir()) / 'laplink-cache',
+        'OPTIONS': {'MAX_ENTRIES': 10000},
+    }}
 
 # Smart Search settings
 SEARCH_EMBED_MODEL = os.getenv('SEARCH_EMBED_MODEL', 'gemini-embedding-001')
@@ -173,6 +219,8 @@ SEARCH_AUTO_INDEX_ON_SAVE = os.getenv('SEARCH_AUTO_INDEX_ON_SAVE', 'true').lower
 resend_key = os.getenv("RESEND_API_KEY", "").strip()
 ANYMAIL = {
     "RESEND_API_KEY": resend_key,
+    # Without this secret anyone could send fake delivery events, so the webhook stays off.
+    "RESEND_SIGNING_SECRET": os.getenv("RESEND_SIGNING_SECRET", "").strip() or None,
 }
 
 if resend_key:
@@ -183,6 +231,7 @@ else:
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10  # a blocked mail port must not hang the request
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
 
@@ -217,6 +266,27 @@ if not DEBUG or SECURE_SSL_REDIRECT:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Railway's health check uses plain HTTP inside its network
+SECURE_REDIRECT_EXEMPT = [r'^healthz$']
+
+# Report-only first: browsers log violations in the console but block nothing.
+# Alpine needs unsafe-eval, and the templates use inline scripts and styles.
+SECURE_CSP_REPORT_ONLY = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE, CSP.UNSAFE_EVAL],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com'],
+    'font-src': [CSP.SELF, 'https://fonts.gstatic.com', 'data:'],
+    'img-src': [CSP.SELF, 'data:', 'blob:'],
+    'connect-src': [CSP.SELF],
+    'frame-src': ['https://maps.google.com', 'https://www.google.com'],
+    'frame-ancestors': [CSP.NONE],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+}
+
+MENU_CACHE_SECONDS = 0 if 'test' in sys.argv else 300
 
 # ==========================================
 # PRODUCTION LOGGING

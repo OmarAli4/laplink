@@ -6,13 +6,29 @@ from shop.models import Product
 from .models import InventoryLog, PurchaseOrder
 
 
+def _order_logs(order):
+    """Every stock movement of this order: the sale, a cancellation and any returns."""
+    notes = [f"Order #{order.id}", f"Cancelled Order #{order.id}"]
+    notes += [f"Return #{pk}" for pk in order.returns.values_list('id', flat=True)]
+    return InventoryLog.objects.filter(note__in=notes, reason__in=('sale', 'return'))
+
+
+def _restock(order, user, note):
+    """Put the order's items back once, whether it was cancelled, returned or both."""
+    logs = _order_logs(order)
+    if not logs.filter(reason='sale').exists() or logs.filter(reason='return').exists():
+        return
+    for item in order.items.select_related('product'):
+        Product.objects.filter(id=item.product_id).update(stock_quantity=F('stock_quantity') + item.quantity)
+        InventoryLog.objects.create(
+            product=item.product, quantity_change=item.quantity, reason='return', user=user, note=note)
+
+
 @receiver(post_save, sender=Order)
 def log_order_inventory(sender, instance, created, **kwargs):
-    order_sale_note = f"Order #{instance.id}"
-    order_cancel_note = f"Cancelled Order #{instance.id}"
-
     if instance.status == 'processing':
-        if not InventoryLog.objects.filter(reason='sale', note=order_sale_note).exists():
+        sale_note = f"Order #{instance.id}"
+        if not InventoryLog.objects.filter(reason='sale', note=sale_note).exists():
             for item in instance.items.select_related('product').all():
                 product = item.product
                 Product.objects.filter(id=product.id).update(
@@ -28,46 +44,16 @@ def log_order_inventory(sender, instance, created, **kwargs):
                     quantity_change=-item.quantity,
                     reason='sale',
                     user=instance.user,
-                    note=order_sale_note,
+                    note=sale_note,
                 )
     elif instance.status == 'cancelled':
-        if (
-            InventoryLog.objects.filter(reason='sale', note=order_sale_note).exists()
-            and not InventoryLog.objects.filter(reason='return', note=order_cancel_note).exists()
-        ):
-            for item in instance.items.select_related('product').all():
-                product = item.product
-                Product.objects.filter(id=product.id).update(
-                    stock_quantity=F('stock_quantity') + item.quantity
-                )
-                product.refresh_from_db(fields=['stock_quantity'])
-                InventoryLog.objects.create(
-                    product=product,
-                    quantity_change=item.quantity,
-                    reason='return',
-                    user=instance.user,
-                    note=order_cancel_note,
-                )
+        _restock(instance, instance.user, f"Cancelled Order #{instance.id}")
 
 
 @receiver(post_save, sender=ReturnRequest)
 def process_return_inventory(sender, instance, created, **kwargs):
-    return_note = f"Return #{instance.id}"
-    if instance.status == 'approved' and not InventoryLog.objects.filter(reason='return', note=return_note).exists():
-        for item in instance.order.items.select_related('product').all():
-            product = item.product
-            Product.objects.filter(id=product.id).update(
-                stock_quantity=F('stock_quantity') + item.quantity
-            )
-            product.refresh_from_db(fields=['stock_quantity'])
-
-            InventoryLog.objects.create(
-                product=product,
-                quantity_change=item.quantity,
-                reason='return',
-                user=instance.user,
-                note=return_note,
-            )
+    if instance.status == 'approved':
+        _restock(instance.order, instance.user, f"Return #{instance.id}")
 
 
 @receiver(post_save, sender=Product)

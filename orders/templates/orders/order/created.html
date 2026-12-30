@@ -22,21 +22,21 @@
                 </span>
 
                 <h1 class="text-2xl sm:text-3xl font-extrabold font-display text-[#111827] tracking-tight">
-                    {% if LANGUAGE_CODE == 'ar' %}شكراً لك {{ order.first_name }}! تم تسجيل طلبك بنجاح{% else %}Thank you, {{ order.first_name }}! Your order is confirmed{% endif %}
+                    {% if LANGUAGE_CODE == 'ar' %}شكراً لك {{ order.first_name }}! تم تسجيل طلبك بنجاح{% else %}Thank you, {{ order.first_name }}! We received your order{% endif %}
                 </h1>
 
                 <p class="text-[#6E6E73] text-xs sm:text-sm mt-2 max-w-lg mx-auto">
                     {% if order.payment_method == 'instapay' %}
                         {% if LANGUAGE_CODE == 'ar' %}
-                            اخترت الدفع عبر <strong>InstaPay ({{ instapay_number }})</strong>. إذا لم تكن قد أرفقت صورة التحويل، يمكنك إرسالها الآن بضغطة واحدة عبر واتساب لتسريع الشحن!
+                            اخترت الدفع عبر <strong>InstaPay ({{ instapay_number }})</strong>. إذا لم تكن قد أرفقت صورة التحويل، يمكنك إرسالها الآن بضغطة واحدة عبر واتساب.
                         {% else %}
-                            You selected <strong>InstaPay ({{ instapay_number }})</strong>. Click the WhatsApp button below to send your transfer screenshot for instant dispatch!
+                            You selected <strong>InstaPay ({{ instapay_number }})</strong>. Click the WhatsApp button below to send your transfer screenshot.
                         {% endif %}
                     {% else %}
                         {% if LANGUAGE_CODE == 'ar' %}
                             سيتواصل معك المندوب على الرقم <strong dir="ltr">{{ order.phone }}</strong> لتسليم الطلب ومعاينته قبل الدفع.
                         {% else %}
-                            Our courier will contact you at <strong dir="ltr">{{ order.phone }}</strong> for delivery and open-box inspection.
+                            Our courier will contact you at <strong dir="ltr">{{ order.phone }}</strong> about delivery.
                         {% endif %}
                     {% endif %}
                 </p>
@@ -49,11 +49,11 @@
                         {% if order.payment_method == 'instapay' %}
                             {% if LANGUAGE_CODE == 'ar' %}أرسل إيصال InstaPay وتأكيد الطلب عبر واتساب{% else %}Send InstaPay Receipt via WhatsApp{% endif %}
                         {% else %}
-                            {% if LANGUAGE_CODE == 'ar' %}تأكيد سريع للطلب عبر واتساب{% else %}Instant WhatsApp Order Confirmation{% endif %}
+                            {% if LANGUAGE_CODE == 'ar' %}تأكيد الطلب عبر واتساب{% else %}Confirm your order on WhatsApp{% endif %}
                         {% endif %}
                     </h2>
                     <p class="text-xs text-[#6E6E73] mt-0.5">
-                        {% if LANGUAGE_CODE == 'ar' %}اضغط لإرسال تفاصيل طلبك جاهزة إلى خدمة عملاء Lap Link ({{ instapay_number }}) للأولوية في التجهيز{% else %}Send pre-filled order details directly to our WhatsApp team ({{ instapay_number }}){% endif %}
+                        {% if LANGUAGE_CODE == 'ar' %}اضغط لإرسال تفاصيل طلبك جاهزة إلى خدمة عملاء Lap Link ({{ instapay_number }}){% else %}Send pre-filled order details directly to our WhatsApp team ({{ instapay_number }}){% endif %}
                     </p>
                 </div>
                 <a href="{{ whatsapp_url }}"

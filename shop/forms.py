@@ -14,6 +14,17 @@ class UserRegistrationForm(UserCreationForm):
         model = User
         fields = ('username', 'first_name', 'last_name', 'email')
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, value in {'first_name': 'given-name', 'last_name': 'family-name', 'email': 'email'}.items():
+            self.fields[name].widget.attrs['autocomplete'] = value
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(_('An account with this email already exists. Sign in or reset your password.'))
+        return email
+
 
 class ReviewForm(forms.ModelForm):
     class Meta:

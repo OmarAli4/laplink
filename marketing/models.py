@@ -1,7 +1,9 @@
 from decimal import Decimal
 from django.db import models
-from django.db.models.signals import m2m_changed
+from django.db.models import Q
+from django.db.models.signals import m2m_changed, pre_delete
 from django.dispatch import receiver
+from django.utils import timezone
 from shop.models import Product, Category
 from coupons.models import Coupon
 from django.utils.crypto import get_random_string
@@ -18,34 +20,64 @@ class FlashSale(models.Model):
     def __str__(self):
         return f"{self.name} ({self.discount_percentage}%)"
 
-    def apply_to_products(self):
-        """Applies the discount to all linked products via their native sale fields."""
+    def linked_products(self):
+        if not self.pk:
+            return Product.objects.none()
+        return Product.objects.filter(
+            Q(id__in=self.specific_products.values('id')) | Q(category__in=self.categories.all()))
+
+    def apply_to_products(self, products=None):
+        """Copy the discount to the linked products' own sale fields."""
         if not self.is_active or not self.pk:
             return
-
-        products = set(self.specific_products.all())
-        for category in self.categories.all():
-            products.update(category.products.all())
-
-        discount_multiplier = (Decimal('100') - Decimal(self.discount_percentage)) / Decimal('100')
-        for product in products:
-            product.sale_price = (product.price * discount_multiplier).quantize(Decimal('0.01'))
+        multiplier = (Decimal('100') - min(self.discount_percentage, 100)) / Decimal('100')
+        for product in self.linked_products() if products is None else products:
+            product.sale_price = (product.price * multiplier).quantize(Decimal('0.01'))
             product.sale_start = self.start_time
             product.sale_end = self.end_time
             product.save(update_fields=['sale_price', 'sale_start', 'sale_end'])
 
+    def remove_from_products(self, products):
+        """
+        End this sale on the given products, then put back any other active sale they belong to.
+        The sale dates show whether a product's current sale came from here.
+        """
+        for product in products:
+            if (product.sale_start, product.sale_end) != (self.start_time, self.end_time):
+                continue
+            product.sale_price = product.sale_start = product.sale_end = None
+            product.save(update_fields=['sale_price', 'sale_start', 'sale_end'])
+            other = (FlashSale.objects.filter(is_active=True, end_time__gt=timezone.now())
+                     .filter(Q(specific_products=product) | Q(categories=product.category_id))
+                     .exclude(pk=self.pk).order_by('-pk').first())
+            if other:
+                other.apply_to_products([product])
+
     def save(self, *args, **kwargs):
-        is_update = self.pk is not None
+        old = FlashSale.objects.filter(pk=self.pk).first() if self.pk else None
         super().save(*args, **kwargs)
-        if is_update:
+        if old:
+            old.remove_from_products(list(old.linked_products()))
             self.apply_to_products()
 
 
 @receiver(m2m_changed, sender=FlashSale.categories.through)
 @receiver(m2m_changed, sender=FlashSale.specific_products.through)
-def apply_flash_sale_on_m2m_change(sender, instance, action, **kwargs):
-    if action in ('post_add', 'post_remove', 'post_clear'):
+def update_flash_sale_products(sender, instance, action, **kwargs):
+    if not isinstance(instance, FlashSale):
+        return
+    if action in ('pre_remove', 'pre_clear'):
+        instance._linked_before = list(instance.linked_products())
+    elif action in ('post_remove', 'post_clear'):
+        still_linked = set(instance.linked_products().values_list('id', flat=True))
+        instance.remove_from_products([p for p in instance._linked_before if p.id not in still_linked])
+    elif action == 'post_add':
         instance.apply_to_products()
+
+
+@receiver(pre_delete, sender=FlashSale)
+def end_deleted_flash_sale(sender, instance, **kwargs):
+    instance.remove_from_products(list(instance.linked_products()))
 
 
 class CouponBatch(models.Model):

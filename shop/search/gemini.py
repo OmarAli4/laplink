@@ -154,7 +154,7 @@ def embed_query(text: str) -> Optional[List[float]]:
                 'x-goog-api-key': api_key
             }
         )
-        with urllib.request.urlopen(req, timeout=4.0) as resp:
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             vals = data.get('embedding', {}).get('values', [])
             if not vals:

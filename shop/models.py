@@ -1,9 +1,13 @@
 import io
+import logging
 import os
 from PIL import Image
 from django.core.files.base import ContentFile
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import get_language
+
+logger = logging.getLogger(__name__)
 
 
 def optimize_image_to_webp(image_field, max_dimension=1200, quality=82):
@@ -49,8 +53,8 @@ def optimize_image_to_webp(image_field, max_dimension=1200, quality=82):
         new_name = f"{base_name}.webp"
 
         image_field.save(new_name, ContentFile(output_io.getvalue()), save=False)
-    except Exception as e:
-        print(f"[Image Optimization Error]: {e}")
+    except Exception:
+        logger.exception('Image %s could not be converted to WebP', image_field.name)
 
 
 class Category(models.Model):
@@ -86,6 +90,9 @@ class Brand(models.Model):
             optimize_image_to_webp(self.logo, max_dimension=400, quality=85)
         super().save(*args, **kwargs)
 
+    def get_absolute_url(self):
+        return reverse('shop:brand_detail', args=[self.slug])
+
     @property
     def logo_url(self):
         """Returns uploaded brand logo URL or authentic static vector SVG fallback."""
@@ -101,7 +108,7 @@ class Brand(models.Model):
         static_brands = [
             'apple', 'dell', 'hp', 'lenovo', 'asus', 'logitech', 'tp-link',
             'ugreen', 'bange', 'anker', 'samsung', 'mcdodo', 'huion', 'veikk',
-            'wacom', 'arctic', 'sony', 'xiaomi', 'razer', 'acer', 'msi'
+            'wacom', 'arctic', 'sony', 'xiaomi', 'razer'
         ]
 
         from django.templatetags.static import static
@@ -130,7 +137,7 @@ class SubCategory(models.Model):
         return f"{self.category.name} → {self.name}"
 
     def get_absolute_url(self):
-        return f"{reverse('shop:product_list_by_category', args=[self.category.slug])}?subcategory={self.slug}"
+        return reverse('shop:product_list_by_subcategory', args=[self.category.slug, self.slug])
 
 
 class Product(models.Model):
@@ -144,9 +151,13 @@ class Product(models.Model):
         Brand, related_name='products', on_delete=models.SET_NULL, null=True, blank=True
     )
     name = models.CharField(max_length=200)
+    name_ar = models.CharField(max_length=200, blank=True, default='',
+        help_text="Shown on Arabic pages. Leave empty to show the English name.")
     slug = models.SlugField(max_length=200)
     image = models.ImageField(upload_to='products/%Y/%m/%d', blank=True)
     description = models.TextField(blank=True)
+    description_ar = models.TextField(blank=True, default='',
+        help_text="Shown on Arabic pages. Leave empty to show the English description.")
     price = models.DecimalField(max_digits=10, decimal_places=2)
     sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     sale_start = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -228,6 +239,15 @@ class Product(models.Model):
     @property
     def review_count(self):
         return self.reviews.count()
+
+    @property
+    def display_name(self):
+        """Name in the visitor's language, falling back to English."""
+        return (self.name_ar if get_language() == 'ar' else '') or self.name
+
+    @property
+    def display_description(self):
+        return (self.description_ar if get_language() == 'ar' else '') or self.description
 
     def get_absolute_url(self):
         return reverse('shop:product_detail', args=[self.id, self.slug])

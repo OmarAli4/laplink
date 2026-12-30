@@ -1,0 +1,23 @@
+{% load i18n %}
+<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    {% for product in tab.products %}
+        {% include "shop/partials/product_card.html" with product=product card_prefix=tab.key %}
+    {% empty %}
+    <div class="col-span-full text-center py-10 text-[#6E6E73] bg-white rounded-3xl border border-black/[0.08] text-sm">
+        {% trans "No products available in this section right now." %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-8 text-center">
+    <a href="{{ tab.more_url }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-black/[0.12] hover:border-[#111827] text-xs sm:text-sm font-bold text-[#111827] hover:bg-[#E8E8ED]/50 transition-all shadow-sm">
+        <span>
+            {% if LANGUAGE_CODE == 'ar' %}
+                تصفح كل {{ tab.label_ar }}
+            {% else %}
+                Browse All {{ tab.label_en }}
+            {% endif %}
+        </span>
+        <svg class="w-4 h-4 {% if LANGUAGE_CODE == 'ar' %}rotate-180{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+    </a>
+</div>
