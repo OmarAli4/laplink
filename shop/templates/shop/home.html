@@ -70,19 +70,6 @@
     {% include 'shop/partials/category_carousel.html' %}
 
     <!-- ================================================================= -->
-    <!-- OUR THREE SHOPS                                                   -->
-    <!-- ================================================================= -->
-    <section id="branches" class="relative z-10 py-8 sm:py-14 bg-[#F5F5F7] border-b border-black/[0.08]" aria-labelledby="branches-title">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-5 sm:mb-8">
-                <h2 id="branches-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight font-display text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع في القاهرة.{% else %}3 shops in Cairo.{% endif %}</h2>
-                <p class="mt-2 text-sm sm:text-lg text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}زورنا في مصر الجديدة أو القاهرة الجديدة.{% else %}Visit us in Heliopolis or New Cairo.{% endif %}</p>
-            </div>
-            {% include "shop/partials/branch_cards.html" %}
-        </div>
-    </section>
-
-    <!-- ================================================================= -->
     <!-- SECTION 3: SHOP BY BRAND STRIP (OFFICIAL VECTOR LOGOS, NO LETTERS)-->
     <!-- ================================================================= -->
     {% if brands %}
@@ -388,6 +375,19 @@
                 {% endif %}
 
             </div>
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- OUR THREE SHOPS                                                   -->
+    <!-- ================================================================= -->
+    <section id="branches" class="relative z-10 py-8 sm:py-14 bg-[#F5F5F7] border-b border-black/[0.08]" aria-labelledby="branches-title">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-5 sm:mb-8">
+                <h2 id="branches-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight font-display text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع في القاهرة.{% else %}3 shops in Cairo.{% endif %}</h2>
+                <p class="mt-2 text-sm sm:text-lg text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}زورنا في مصر الجديدة أو القاهرة الجديدة.{% else %}Visit us in Heliopolis or New Cairo.{% endif %}</p>
+            </div>
+            {% include "shop/partials/branch_cards.html" %}
         </div>
     </section>
 
