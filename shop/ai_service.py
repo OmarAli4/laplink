@@ -80,7 +80,7 @@ def find_candidates(user_prompt: str, budget=None):
     some choice, and the cheapest match's price when every match is over budget.
     """
     try:
-        ids = list(smart_search(user_prompt, limit=60).ids)
+        ids = list(smart_search(user_prompt, limit=60, all_words=False).ids)
     except Exception:
         logger.exception('AI Finder: store search failed')
         ids = []
