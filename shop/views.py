@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from . import seo
 from .branches import BRANCHES, localized
 from .models import Brand, Category, Product, SubCategory, Wishlist
-from .seo_content import INFO_PAGES, SUBCATEGORIES
+from .seo_content import INFO_PAGES, POLICY, SUBCATEGORIES, warranty_for
 from .utils import ai_allowed, allow, client_ip, parse_int, parse_price
 
 
@@ -714,6 +714,8 @@ def product_detail(request, id, slug):
         'page_image': seo.site_url(request) + product.image.url if product.image else '',
         'recommended_products': get_recommended(product),
         'product': product,
+        'warranty': warranty_for(product, lang),
+        'returns_policy': POLICY[lang]['returns'],
         'cart_product_form': cart_product_form,
         'in_wishlist': in_wishlist,
         'review_form': review_form,

@@ -19,7 +19,7 @@ MIN_BRAND_PRODUCTS = 8   # brand pages with fewer products stay out of Google
 INDEXABLE_VIEWS = {
     'shop:home', 'shop:product_list', 'shop:product_list_by_category',
     'shop:product_list_by_subcategory', 'shop:brand_detail', 'shop:product_detail',
-    'shop:about', 'shop:shipping', 'shop:privacy', 'shop:terms', 'shop:branches', 'shop:branch_detail',
+    'shop:about', 'shop:shipping', 'shop:returns', 'shop:privacy', 'shop:terms', 'shop:branches', 'shop:branch_detail',
 }
 
 

@@ -23,6 +23,7 @@ urlpatterns = [
          name='product_recommender'),
     path('about/', views.about, name='about'),
     path('shipping/', views.info_page, {'page': 'shipping'}, name='shipping'),
+    path('returns/', views.info_page, {'page': 'returns'}, name='returns'),
     path('privacy/', views.info_page, {'page': 'privacy'}, name='privacy'),
     path('terms/', views.info_page, {'page': 'terms'}, name='terms'),
     path('shops/', views.branches, name='branches'),

@@ -59,13 +59,15 @@ class NotificationService:
     def send_order_confirmation(order):
         """In the language the customer is shopping in."""
         track_url = _link('orders:order_track', order.id)
-        html = render_to_string('emails/order_confirmation.html', {'order': order, 'track_url': track_url})
+        returns_url = _link('shop:returns')
+        html = render_to_string('emails/order_confirmation.html', {'order': order, 'track_url': track_url, 'returns_url': returns_url})
         subject = _('Your Lap Link order #%(id)s') % {'id': order.id}
         lines = [
             _('Hi %(name)s,') % {'name': order.first_name},
             _('Thank you for your order. We will let you know when it ships.'),
             f"{_('Total')}: {order.get_total_cost():.2f} {_('EGP')}",
             track_url,
+            returns_url and f"{_('Warranty & Returns')}: {returns_url}",
         ]
         _send(subject, '\n\n'.join(filter(None, lines)), order.email, html)
 

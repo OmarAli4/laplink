@@ -4,7 +4,8 @@ the home page cards, header, footer, About, branch pages, sitemap and LocalBusin
 Leave 'phone' and 'hours' out until they are confirmed: pages simply don't show them.
 Keep name, address and phone identical to the Google Business Profile.
 
-    'phone': '+20...',
+    'phone': '+20...',     # main number
+    'mobile': '+20...',    # second number, shown on the shop's page
     'hours': [(['Saturday', 'Sunday'], '10:00', '22:00')],
     'geo': (30.00000, 31.00000),   # at least 5 decimals
 """
@@ -20,6 +21,7 @@ BRANCHES = [
         'maps_url': 'https://www.google.com/search?kgmid=/g/11fplpmm86',
         'geo': (30.0924472, 31.3147667),
         'phone': '+20222576109',
+        'mobile': '+201013314576',
         'hours': [(['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '12:00', '00:00')],
     },
     {
@@ -29,6 +31,8 @@ BRANCHES = [
         'area': {'en': 'New Cairo', 'ar': 'القاهرة الجديدة'},
         'governorate': {'en': 'Cairo', 'ar': 'القاهرة'},
         'maps_url': 'https://www.google.com/search?kgmid=/g/11m9jvdq9h',
+        'phone': '+20226199713',
+        'mobile': '+201023055655',
     },
     {
         'slug': 'al-bostan-2',
@@ -36,6 +40,7 @@ BRANCHES = [
         'area': {'en': 'New Cairo', 'ar': 'القاهرة الجديدة'},
         'governorate': {'en': 'Cairo', 'ar': 'القاهرة'},
         'maps_url': 'https://www.google.com/search?kgmid=/g/11zcgxvhxf',
+        'phone': '+201009019079',
     },
 ]
 
@@ -48,5 +53,6 @@ def localized(branch, lang):
     return {
         'slug': branch['slug'], 'name': branch['name'][lang], 'area': area, 'street': street,
         'address': comma.join(filter(None, [street, branch['name'][lang], area, governorate])),
-        'maps_url': branch['maps_url'], 'phone': branch.get('phone'), 'geo': branch.get('geo'),
+        'maps_url': branch['maps_url'], 'phone': branch.get('phone'), 'mobile': branch.get('mobile'),
+        'geo': branch.get('geo'),
     }

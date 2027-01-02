@@ -1674,6 +1674,12 @@ msgstr "محاولات كتير. استنى ساعة وحاول تاني."
 msgid "Too many wrong attempts. Please wait 15 minutes and try again."
 msgstr "محاولات غلط كتير. استنى 15 دقيقة وحاول تاني."
 
+msgid "Warranty & Returns"
+msgstr "الضمان والاسترجاع"
+
+msgid "Read the full policy"
+msgstr "اقرأ السياسة كاملة"
+
 msgid "Track your order"
 msgstr "تتبع طلبك"
 

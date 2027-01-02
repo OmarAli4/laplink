@@ -28,4 +28,5 @@
 
 {% if track_url %}<p style="text-align: center;"><a href="{{ track_url }}" class="btn">{% trans "Track your order" %}</a></p>{% endif %}
 <p>{% trans "Any question about your order? Message us on WhatsApp." %}</p>
+{% if returns_url %}<p><a href="{{ returns_url }}">{% trans "Warranty & Returns" %}</a></p>{% endif %}
 {% endblock %}

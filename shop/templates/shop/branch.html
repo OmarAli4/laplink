@@ -8,6 +8,7 @@
         <h1 class="mt-1 text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight font-display">Lap Link – {{ branch.name }}</h1>
         <p class="mt-4 text-sm sm:text-lg text-[#6E6E73]">{{ branch.address }}</p>
         {% if branch.phone %}<p class="mt-2 text-sm sm:text-lg"><a href="tel:{{ branch.phone }}" class="font-semibold text-[#0066CC]" dir="ltr">{{ branch.phone }}</a></p>{% endif %}
+        {% if branch.mobile %}<p class="mt-2 text-sm sm:text-lg"><a href="tel:{{ branch.mobile }}" class="font-semibold text-[#0066CC]" dir="ltr">{{ branch.mobile }}</a></p>{% endif %}
 
         <div class="mt-6 flex flex-wrap gap-3">
             <a href="{{ branch.maps_url }}" target="_blank" rel="noopener noreferrer"
