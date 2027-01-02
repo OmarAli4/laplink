@@ -15,11 +15,11 @@
     <!-- ================================================================= -->
     <!-- CATALOG HERO & CATEGORY STRIP                                     -->
     <!-- ================================================================= -->
-    <section class="relative z-10 pt-8 pb-10 border-b border-black/[0.08] bg-gradient-to-b from-white via-[#F5F5F7]/60 to-white">
+    <section class="relative z-10 pt-4 pb-4 sm:pt-8 sm:pb-10 border-b border-black/[0.08] bg-gradient-to-b from-white via-[#F5F5F7]/60 to-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Breadcrumbs -->
-            <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
+            <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-3 sm:mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
                 <a href="{% url 'shop:home' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Home" %}</a>
                 <span>/</span>
                 <a href="{% url 'shop:product_list' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Catalog" %}</a>
@@ -40,29 +40,29 @@
             </nav>
 
             <!-- Catalog Header Info -->
-            <div class="scroll-reveal delay-100 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6">
+            <div class="scroll-reveal delay-100 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-6 pb-2 sm:pb-6">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-[#111827] text-xs font-bold uppercase tracking-wider mb-3">
+                    <div class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-[#111827] text-xs font-bold uppercase tracking-wider mb-3">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#111827]"></span>
                         <span>{% trans "Lap Link Catalog" %}</span>
                     </div>
-                    <h1 class="text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight font-display">
+                    <h1 class="text-2xl sm:text-5xl font-extrabold text-[#111827] tracking-tight font-display">
                         {{ page_h1 }}
                     </h1>
-                    <p class="mt-2 text-sm sm:text-base text-[#6E6E73] max-w-xl">
+                    <p class="mt-1 sm:mt-2 text-xs sm:text-base text-[#6E6E73] max-w-xl line-clamp-2 sm:line-clamp-none">
                         {{ page_intro }}
                     </p>
                 </div>
 
                 <!-- Stock Counter Badge -->
-                <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white border border-black/[0.08] text-[#111827] text-xs font-semibold shadow-sm self-start md:self-auto">
+                <div class="hidden sm:inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white border border-black/[0.08] text-[#111827] text-xs font-semibold shadow-sm self-start md:self-auto">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>{{ products.paginator.count }} {% trans "items" %}</span>
                 </div>
             </div>
 
             <!-- Horizontal Category Navigation Pills -->
-            <div class="scroll-reveal delay-200 pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
+            <div class="scroll-reveal delay-200 pt-2 sm:pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
                 <a href="{% url 'shop:product_list' %}"
                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 shrink-0 {% if not category %}bg-[#111827] text-white shadow-sm border border-[#111827]{% else %}bg-white border border-black/[0.08] text-[#1D1D1F] hover:text-black hover:border-black/25 shadow-sm{% endif %}">
                     <span>⚡</span>
@@ -78,7 +78,7 @@
 
             {% if category and category.subcategories.all %}
             <!-- Subcategory Navigation Bar -->
-            <div class="scroll-reveal delay-300 pt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-black/[0.06] mt-4">
+            <div class="scroll-reveal delay-300 pt-2 sm:pt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar border-t border-black/[0.06] mt-2 sm:mt-4">
                 <a href="{% url 'shop:product_list_by_category' category.slug %}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all shrink-0 {% if not selected_subcategory %}bg-[#111827] text-white shadow-sm{% else %}bg-white border border-black/[0.08] text-[#1D1D1F] hover:bg-[#F5F5F7]{% endif %}">
                     <span>✨ {% trans "All" %} {% if request.LANGUAGE_CODE == 'ar' and category.name_ar %}{{ category.name_ar }}{% else %}{{ category.name }}{% endif %}</span>
@@ -99,10 +99,10 @@
     <!-- ================================================================= -->
     <!-- MAIN CATALOG BODY WITH SMART FILTERS & 60FPS PRODUCT GRID        -->
     <!-- ================================================================= -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10">
 
         <!-- Quick Control Strip (Mobile toggle + Sort) -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 sm:mb-8">
             <button type="button"
                     @click="openFilters = !openFilters" :aria-expanded="openFilters"
                     class="lg:hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/[0.12] bg-white text-[#111827] font-semibold text-xs shadow-sm hover:bg-[#F5F5F7] transition-colors">
@@ -373,6 +373,12 @@
                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#111827] text-white text-xs font-semibold hover:bg-black transition-colors shadow-sm">
                         <span>{% trans "Clear Search" %}</span>
                     </a>
+                    <p class="mt-8 mb-3 text-xs font-bold uppercase tracking-wider text-[#6E6E73]">{% trans "Categories" %}</p>
+                    <div class="flex flex-wrap justify-center gap-2 px-4">
+                        {% for c in categories %}
+                        <a href="{% url 'shop:product_list_by_category' c.slug %}" class="px-4 py-2.5 rounded-full bg-white border border-black/[0.08] text-xs font-semibold text-[#1D1D1F]">{% if request.LANGUAGE_CODE == 'ar' and c.name_ar %}{{ c.name_ar }}{% else %}{{ c.name }}{% endif %}</a>
+                        {% endfor %}
+                    </div>
                     {% else %}
                     <h2 class="text-lg font-bold text-[#111827] mb-1">{% trans "No products match your criteria" %}</h2>
                     <p class="text-[#6E6E73] text-sm max-w-sm mx-auto mb-6">{% trans "Try clearing some filters or searching for different keywords." %}</p>

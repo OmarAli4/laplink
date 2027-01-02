@@ -122,11 +122,23 @@ def _filter_index_by_scope(index: Dict[str, Any], category_id: Optional[int], su
     }
 
 
+def _relevant(query: str, ranked, kw_hits) -> List[int]:
+    """
+    Meaning-based (semantic) hits only reorder real word matches. On their own they are used
+    just for sentences of 3+ words; for "cooling pad" they return unrelated products.
+    """
+    matched = {pid for pid, _ in kw_hits}
+    if matched:
+        return [pid for pid, _ in ranked if pid in matched]
+    return [pid for pid, _ in ranked] if len(query.split()) >= 3 else []
+
+
 def search(
     query: str,
     category: Any = None,
     subcategory_slug: Optional[str] = None,
-    limit: Optional[int] = None
+    limit: Optional[int] = None,
+    all_words: bool = True
 ) -> SearchResult:
     """
     Main entry point for smart search.
@@ -155,7 +167,7 @@ def search(
     if is_scoped:
         scoped_index = _filter_index_by_scope(full_index, cat_id, subcategory_slug)
 
-    kw_hits = keyword_rank(cleaned_query, scoped_index)
+    kw_hits = keyword_rank(cleaned_query, scoped_index, all_words)
     sem_hits = semantic_rank(cleaned_query, scoped_index)
 
     k_rrf = getattr(settings, 'SEARCH_RRF_K', 60)
@@ -168,12 +180,12 @@ def search(
         rrf_scores[pid] = rrf_scores.get(pid, 0.0) + (1.0 / (k_rrf + rank))
 
     ranked = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
-    ranked_ids = [pid for pid, _ in ranked]
+    ranked_ids = _relevant(cleaned_query, ranked, kw_hits) if all_words else [pid for pid, _ in ranked]
     scope_expanded = False
 
     # 2. Scope fallback if category search returns 0 results
     if is_scoped and not ranked_ids:
-        kw_global = keyword_rank(cleaned_query, full_index)
+        kw_global = keyword_rank(cleaned_query, full_index, all_words)
         sem_global = semantic_rank(cleaned_query, full_index)
 
         global_rrf: Dict[int, float] = {}
@@ -183,8 +195,8 @@ def search(
             global_rrf[pid] = global_rrf.get(pid, 0.0) + (1.0 / (k_rrf + rank))
 
         global_ranked = sorted(global_rrf.items(), key=lambda x: x[1], reverse=True)
-        if global_ranked:
-            ranked_ids = [pid for pid, _ in global_ranked]
+        if global_ranked and (not all_words or _relevant(cleaned_query, global_ranked, kw_global)):
+            ranked_ids = _relevant(cleaned_query, global_ranked, kw_global) if all_words else [p for p, _ in global_ranked]
             scope_expanded = True
             kw_hits = kw_global
             sem_hits = sem_global

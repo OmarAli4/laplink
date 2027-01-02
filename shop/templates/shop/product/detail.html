@@ -3,12 +3,24 @@
 {% load i18n %}
 
 {% block content %}
+
+    {% if product.stock_quantity > 0 %}
+    <!-- Phone buy bar: submits the same form as the buttons above -->
+    <style>@media (max-width: 1023px) { body { padding-bottom: 5.5rem; } }</style>
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 px-4 py-3 bg-white/95 backdrop-blur border-t border-black/[0.08]" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))">
+        <div class="min-w-0 flex-1">
+            <div class="text-[11px] text-[#6E6E73] truncate">{{ product.display_name }}</div>
+            <div class="text-base font-extrabold font-mono text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %} {{ product.current_price }}</div>
+        </div>
+        <button type="submit" form="buy-form" class="shrink-0 px-6 py-3.5 rounded-full bg-[#111827] text-white text-sm font-bold uppercase tracking-wider">{% trans "Add to Cart" %}</button>
+    </div>
+    {% endif %}
 <div class="relative w-full bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white pb-24">
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
 
         <!-- Breadcrumbs Navigation -->
-        <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-6 sm:mb-8 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
+        <nav aria-label="{% trans 'Breadcrumbs' %}" class="scroll-reveal mb-3 sm:mb-8 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-medium text-[#6E6E73]">
             <a href="{% url 'shop:home' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Home" %}</a>
             <span>/</span>
             <a href="{% url 'shop:product_list' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Catalog" %}</a>
@@ -25,7 +37,7 @@
         </nav>
 
         <!-- Main Product Presentation Stage (2 Columns: Sticky Media + Scrolling Hardware Odyssey) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-start">
 
             <!-- ========================================================= -->
             <!-- LEFT COLUMN: STICKY PRODUCT MEDIA STAGE                   -->
@@ -71,31 +83,6 @@
                     {% endfor %}
                 </div>
                 {% endif %}
-
-                <!-- Visual Trust Guarantee Strip -->
-                <div class="mt-5 sm:mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="text-lg shrink-0">💵</div>
-                        <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}أو بإنستاباي{% else %}Or pay by InstaPay{% endif %}</div>
-                        </div>
-                    </div>
-                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="text-lg shrink-0">📍</div>
-                        <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع{% else %}3 Shops{% endif %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}مصر الجديدة والقاهرة الجديدة{% else %}Heliopolis and New Cairo{% endif %}</div>
-                        </div>
-                    </div>
-                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
-                        <div class="text-lg shrink-0">🚀</div>
-                        <div>
-                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}شحن مجاني{% else %}Free Shipping{% endif %}</div>
-                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}للطلبات من 5,000 ج.م{% else %}From EGP 5,000{% endif %}</div>
-                        </div>
-                    </div>
-                </div>
 
             </div>
 
@@ -208,7 +195,7 @@
 
                     <!-- Add to Cart & Buy Now Form -->
                     {% if product.stock_quantity > 0 %}
-                    <form hx-post="{% url 'cart:cart_add' product.id %}"
+                    <form id="buy-form" hx-post="{% url 'cart:cart_add' product.id %}"
                           hx-target="#cart-counter"
                           hx-swap="outerHTML"
                           class="mt-8 space-y-5">
@@ -259,6 +246,31 @@
                     </div>
                     {% endif %}
 
+                </div>
+
+                <!-- Visual Trust Guarantee Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
+                        <div class="text-lg shrink-0">💵</div>
+                        <div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}الدفع عند الاستلام{% else %}Cash on Delivery{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}أو بإنستاباي{% else %}Or pay by InstaPay{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
+                        <div class="text-lg shrink-0">📍</div>
+                        <div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}3 فروع{% else %}3 Shops{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}مصر الجديدة والقاهرة الجديدة{% else %}Heliopolis and New Cairo{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="flex sm:flex-col items-center text-start sm:text-center gap-3 sm:gap-1 p-3 sm:p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08]">
+                        <div class="text-lg shrink-0">🚀</div>
+                        <div>
+                            <div class="text-[11px] font-bold text-[#111827]">{% if LANGUAGE_CODE == 'ar' %}شحن مجاني{% else %}Free Shipping{% endif %}</div>
+                            <div class="text-[10px] text-[#6E6E73]">{% if LANGUAGE_CODE == 'ar' %}للطلبات من 5,000 ج.م{% else %}From EGP 5,000{% endif %}</div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ACT II: PRODUCT SPECS & NARRATIVE -->
