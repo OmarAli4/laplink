@@ -1,0 +1,64 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="relative w-full bg-white text-[#1D1D1F] selection:bg-[#111827] selection:text-white">
+    <!-- Hero Header -->
+    <section class="bg-[#F5F5F7] border-b border-black/[0.08] py-8 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav aria-label="{% trans 'Breadcrumbs' %}" class="mb-4 flex flex-wrap items-center gap-2 text-xs font-medium text-[#6E6E73]">
+                <a href="{% url 'shop:home' %}" class="hover:text-[#0066CC] transition-colors">{% trans "Home" %}</a>
+                <span>/</span>
+                <span class="text-[#111827] font-semibold">{% if LANGUAGE_CODE == 'ar' %}الباقات والعروض{% else %}Bundles{% endif %}</span>
+            </nav>
+
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] text-white text-[11px] font-bold uppercase tracking-wider mb-3">
+                        <span aria-hidden="true">🎁</span>
+                        <span>{% if LANGUAGE_CODE == 'ar' %}عروض التوفير{% else %}Value Offers{% endif %}</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold font-display text-[#111827] tracking-tight">
+                        {{ page_h1 }}
+                    </h1>
+                    <p class="mt-2 text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+                        {{ page_intro }}
+                    </p>
+                </div>
+
+                {% if bundles %}
+                <span class="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white border border-black/[0.08] text-xs font-bold text-[#111827] shadow-sm shrink-0">
+                    {% if LANGUAGE_CODE == 'ar' %}{{ bundles|length }} باقة متاحة{% else %}{{ bundles|length }} active bundles{% endif %}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Bundles Grid -->
+    <section class="py-8 sm:py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {% if bundles %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                {% for bundle in bundles %}
+                    {% include "shop/partials/bundle_card.html" with bundle=bundle %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="max-w-md mx-auto text-center py-16 px-6 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
+                <div class="text-5xl mb-3" aria-hidden="true">🎁</div>
+                <h2 class="text-lg font-bold text-[#111827]">
+                    {% if LANGUAGE_CODE == 'ar' %}لا توجد باقات متاحة حالياً{% else %}No bundles available right now{% endif %}
+                </h2>
+                <p class="text-sm text-[#6E6E73] mt-1">
+                    {% if LANGUAGE_CODE == 'ar' %}تابعنا قريباً لعروض وباقات جديدة أو تصفح كل المنتجات.{% else %}Check back soon for new bundle deals, or browse the full catalog.{% endif %}
+                </p>
+                <a href="{% url 'shop:product_list' %}" class="mt-5 inline-flex items-center px-6 py-3 rounded-full bg-[#111827] hover:bg-black text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                    {% trans "All Products" %}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -336,6 +336,11 @@
                     </h3>
                     <ul class="space-y-2 text-xs text-[#6E6E73]">
                         <li>
+                            <a href="{% url 'shop:bundle_list' %}" class="hover:text-[#0066CC] font-medium transition-colors">
+                                {% if LANGUAGE_CODE == 'ar' %}الباقات والعروض{% else %}Bundles & Offers{% endif %}
+                            </a>
+                        </li>
+                        <li>
                             <a href="{% url 'shop:product_battle' %}" class="hover:text-[#0066CC] font-medium transition-colors">
                                 {% if LANGUAGE_CODE == 'ar' %}قارن المنتجات{% else %}Compare Products{% endif %}
                             </a>

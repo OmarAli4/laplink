@@ -13,8 +13,23 @@
             {% endif %}
         </a>
 
-        <!-- Sale / Hot Drop Badge -->
-        {% if product.is_on_sale %}
+        <!-- Bundle / Sale / Hot Drop Badge -->
+        {% if product.is_bundle %}
+        <div class="pointer-events-none absolute top-2 ltr:left-2 rtl:right-2 sm:top-2.5 sm:ltr:left-2.5 sm:rtl:right-2.5 flex flex-wrap items-center gap-1" style="max-width: 72%;">
+            <span class="px-2 sm:px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-[9px] sm:text-[10px] font-bold tracking-wide uppercase shadow-sm">
+                {% if LANGUAGE_CODE == 'ar' %}باقة{% else %}Bundle{% endif %}
+            </span>
+            {% if product.has_compare_discount %}
+            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold shadow-sm">
+                -{{ product.compare_discount_percentage }}%
+            </span>
+            {% elif product.is_on_sale %}
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold shadow-sm">
+                -{{ product.discount_percentage }}%
+            </span>
+            {% endif %}
+        </div>
+        {% elif product.is_on_sale %}
         <span class="pointer-events-none absolute top-2 ltr:left-2 rtl:right-2 sm:top-2.5 sm:ltr:left-2.5 sm:rtl:right-2.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold tracking-wide uppercase shadow-sm">
             -{{ product.discount_percentage }}%
         </span>
@@ -52,6 +67,10 @@
                 {% if product.is_on_sale %}
                 <span class="text-[10px] sm:text-[11px] text-[#6E6E73] line-through">
                     {{ product.formatted_base_price }}
+                </span>
+                {% elif product.has_compare_discount %}
+                <span class="text-[10px] sm:text-[11px] text-[#6E6E73] line-through">
+                    {{ product.formatted_compare_at_price }}
                 </span>
                 {% endif %}
             </div>

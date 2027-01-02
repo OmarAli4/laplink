@@ -26,6 +26,18 @@ def build_source(product) -> Dict[str, Any]:
     if hasattr(product, 'specs'):
         for s in product.specs.all():
             specs_list.append(f"{s.name}: {s.value}")
+    if getattr(product, 'is_bundle', False):
+        specs_list.append("bundle باقة عرض")
+        if hasattr(product, 'bundle_items'):
+            for item in product.bundle_items.all():
+                parts = [item.item_name, item.item_name_ar]
+                if getattr(item, 'product_id', None) and item.product:
+                    parts.append(item.product.name)
+                    if getattr(item.product, 'name_ar', ''):
+                        parts.append(item.product.name_ar)
+                label = " ".join(p for p in parts if p).strip()
+                if label:
+                    specs_list.append(f"Includes: {label}")
 
     source = {
         "id": product.id,
