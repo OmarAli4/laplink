@@ -1,0 +1,121 @@
+{% load i18n %}
+<article class="group relative bg-white border border-black/[0.08] hover:border-black/20 rounded-3xl p-4 sm:p-5 transition-all duration-300 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md shadow-sm">
+    <!-- Top Media & Badges -->
+    <div class="aspect-[4/3] w-full rounded-2xl bg-[#F5F5F7] overflow-hidden relative mb-4 flex items-center justify-center p-3">
+        <a href="{{ bundle.get_absolute_url }}" class="w-full h-full flex flex-col items-center justify-center">
+            {% if bundle.image %}
+            <img src="{{ bundle.image.url }}" alt="{{ bundle.display_name }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy">
+            {% else %}
+            <div class="flex flex-col items-center justify-center gap-2 text-center">
+                <span class="text-5xl" aria-hidden="true">🎁</span>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-black/[0.08] text-xs font-bold text-[#111827] shadow-sm">
+                    {% with count=bundle.bundle_items.all|length %}
+                        {% if LANGUAGE_CODE == 'ar' %}{{ count }} قطع في الباقة{% else %}{{ count }} items included{% endif %}
+                    {% endwith %}
+                </span>
+            </div>
+            {% endif %}
+        </a>
+
+        <!-- Bundle & Savings Badges -->
+        <div class="pointer-events-none absolute top-2 ltr:left-2 rtl:right-2 flex flex-wrap items-center gap-1.5" style="max-width: 75%;">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#111827] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                {% if LANGUAGE_CODE == 'ar' %}باقة{% else %}Bundle{% endif %}
+            </span>
+            {% if bundle.has_compare_discount %}
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-sm">
+                {% if LANGUAGE_CODE == 'ar' %}وفّر {{ bundle.formatted_bundle_savings }} ج.م{% else %}Save {{ bundle.formatted_bundle_savings }} EGP{% endif %}
+            </span>
+            {% elif bundle.is_on_sale %}
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow-sm">
+                -{{ bundle.discount_percentage }}%
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Wishlist Button -->
+        <div class="absolute top-2 ltr:right-2 rtl:left-2 z-20">
+            {% if bundle.id in wishlisted_product_ids %}
+                {% include "shop/partials/wishlist_heart.html" with product=bundle in_wishlist=True heart_size="sm" %}
+            {% else %}
+                {% include "shop/partials/wishlist_heart.html" with product=bundle in_wishlist=False heart_size="sm" %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Title & Included Items -->
+    <div class="flex-1 flex flex-col justify-between">
+        <div>
+            <a href="{{ bundle.get_absolute_url }}" class="block">
+                <h3 class="text-sm sm:text-base font-extrabold text-[#111827] group-hover:text-[#0066CC] transition-colors line-clamp-2 leading-snug">
+                    {{ bundle.display_name }}
+                </h3>
+            </a>
+
+            {% if bundle.bundle_items.all %}
+            <ul class="mt-3 p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.06] space-y-1.5">
+                {% for item in bundle.bundle_items.all|slice:":5" %}
+                <li class="flex items-start gap-2 text-xs text-[#1D1D1F]">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span class="min-w-0 flex-1 leading-snug">
+                        {% if item.quantity > 1 %}<span class="font-bold text-[#111827]">{{ item.quantity }}×</span> {% endif %}{{ item.display_name }}
+                    </span>
+                </li>
+                {% endfor %}
+                {% if bundle.bundle_items.all|length > 5 %}
+                <li class="text-[11px] font-semibold text-[#6E6E73] px-2">
+                    {% if LANGUAGE_CODE == 'ar' %}+ {{ bundle.bundle_items.all|length|add:"-5" }} قطع أخرى{% else %}+ {{ bundle.bundle_items.all|length|add:"-5" }} more items{% endif %}
+                </li>
+                {% endif %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <!-- Price & 1-Click Add -->
+        <div class="mt-4 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="text-lg sm:text-xl font-extrabold text-[#111827] font-mono tracking-tight">
+                        {{ bundle.formatted_current_price }}
+                        <span class="text-xs font-bold text-[#6E6E73] font-sans">{% if LANGUAGE_CODE == 'ar' %}ج.م{% else %}EGP{% endif %}</span>
+                    </span>
+                    {% if bundle.has_compare_discount %}
+                    <span class="text-xs text-[#6E6E73] line-through font-mono">
+                        {{ bundle.formatted_compare_at_price }}
+                    </span>
+                    {% elif bundle.is_on_sale %}
+                    <span class="text-xs text-[#6E6E73] line-through font-mono">
+                        {{ bundle.formatted_base_price }}
+                    </span>
+                    {% endif %}
+                </div>
+                {% if bundle.has_compare_discount %}
+                <p class="text-[11px] font-bold text-emerald-700 mt-0.5">
+                    {% if LANGUAGE_CODE == 'ar' %}بدلاً من {{ bundle.formatted_compare_at_price }} ج.م (-{{ bundle.compare_discount_percentage }}%){% else %}Was {{ bundle.formatted_compare_at_price }} EGP (-{{ bundle.compare_discount_percentage }}%){% endif %}
+                </p>
+                {% endif %}
+            </div>
+
+            {% if bundle.stock_quantity > 0 %}
+            <form hx-post="{% url 'cart:cart_add' bundle.id %}"
+                  hx-target="#cart-counter"
+                  hx-swap="outerHTML"
+                  class="shrink-0">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="override" value="False">
+                <button type="submit"
+                        class="press px-4 py-2.5 rounded-full bg-[#111827] hover:bg-black text-white text-xs font-bold tracking-wide shadow-sm whitespace-nowrap">
+                    {% if LANGUAGE_CODE == 'ar' %}أضف الباقة{% else %}Add Bundle{% endif %}
+                </button>
+            </form>
+            {% else %}
+            <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] shrink-0">
+                {% trans "Sold Out" %}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+</article>

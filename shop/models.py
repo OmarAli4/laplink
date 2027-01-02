@@ -1,7 +1,9 @@
+from decimal import Decimal
 import io
 import logging
 import os
 from PIL import Image
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import models
 from django.urls import reverse
@@ -159,12 +161,20 @@ class Product(models.Model):
     description_ar = models.TextField(blank=True, default='',
         help_text="Shown on Arabic pages. Leave empty to show the English description.")
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    compare_at_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Original combined price before bundle savings (e.g. 1650 when bundle price is 1250)."
+    )
     sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     sale_start = models.DateTimeField(null=True, blank=True, db_index=True)
     sale_end = models.DateTimeField(null=True, blank=True, db_index=True)
     stock_quantity = models.PositiveIntegerField(default=0)
     available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False, help_text="Show this product on the home page")
+    is_bundle = models.BooleanField(
+        default=False, db_index=True,
+        help_text="Mark this product as a multi-item bundle offer"
+    )
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 
@@ -183,6 +193,7 @@ class Product(models.Model):
         indexes = [
             models.Index(fields=['id', 'slug']),
             models.Index(fields=['available', 'is_featured']),
+            models.Index(fields=['available', 'is_bundle']),
             models.Index(fields=['available', 'category']),
             models.Index(fields=['available', 'subcategory']),
             models.Index(fields=['available', 'brand']),
@@ -228,6 +239,37 @@ class Product(models.Model):
         """Returns the integer percentage of the discount."""
         if self.is_on_sale and self.price > 0:
             return int(((self.price - self.sale_price) / self.price) * 100)
+        return 0
+
+    @property
+    def has_compare_discount(self):
+        """True when compare_at_price is set higher than the active selling price."""
+        return bool(self.compare_at_price and self.compare_at_price > self.current_price)
+
+    @property
+    def bundle_savings(self):
+        """Amount saved compared to compare_at_price, or 0."""
+        if self.has_compare_discount:
+            return self.compare_at_price - self.current_price
+        return Decimal('0')
+
+    @property
+    def formatted_compare_at_price(self):
+        """Returns integer comma-separated compare-at price (e.g. '1,650')."""
+        if self.compare_at_price is None:
+            return "0"
+        return f"{int(round(self.compare_at_price)):,}"
+
+    @property
+    def formatted_bundle_savings(self):
+        """Returns integer comma-separated bundle savings (e.g. '400')."""
+        return f"{int(round(self.bundle_savings)):,}"
+
+    @property
+    def compare_discount_percentage(self):
+        """Integer discount percentage relative to compare_at_price."""
+        if self.has_compare_discount and self.compare_at_price > 0:
+            return int(((self.compare_at_price - self.current_price) / self.compare_at_price) * 100)
         return 0
 
     @property
@@ -341,6 +383,56 @@ class ProductSpec(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.name}: {self.value}"
+
+
+class Bundle(Product):
+    """Proxy model giving Bundles their own dedicated section in Django Admin."""
+
+    class Meta:
+        proxy = True
+        verbose_name = 'Bundle'
+        verbose_name_plural = 'Bundles'
+
+
+class BundleItem(models.Model):
+    """A single item inside a Bundle — either linked to a store Product or free text."""
+    bundle = models.ForeignKey(Product, related_name='bundle_items', on_delete=models.CASCADE)
+    product = models.ForeignKey(
+        Product, related_name='included_in_bundles', on_delete=models.SET_NULL, null=True, blank=True,
+        help_text="Optional: link to an existing product in the store."
+    )
+    item_name = models.CharField(
+        max_length=200, blank=True,
+        help_text="Item name in English (optional if linked to a store product)."
+    )
+    item_name_ar = models.CharField(
+        max_length=200, blank=True,
+        help_text="Item name in Arabic (optional)."
+    )
+    quantity = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'Bundle Item'
+        verbose_name_plural = 'Bundle Items'
+
+    @property
+    def display_name(self):
+        if get_language() == 'ar':
+            return self.item_name_ar or (self.product.display_name if self.product else '') or self.item_name
+        return self.item_name or (self.product.display_name if self.product else '') or self.item_name_ar
+
+    def clean(self):
+        super().clean()
+        if not self.product_id and not (self.item_name or '').strip() and not (self.item_name_ar or '').strip():
+            raise ValidationError("Select an existing product or enter an item name (English or Arabic).")
+        if self.product_id and self.bundle_id and self.product_id == self.bundle_id:
+            raise ValidationError("A bundle cannot include itself.")
+
+    def __str__(self):
+        label = self.item_name or (self.product.name if self.product else '') or self.item_name_ar or 'Item'
+        return f"{self.quantity}x {label}" if self.quantity > 1 else label
 
 
 class Announcement(models.Model):

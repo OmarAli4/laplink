@@ -269,16 +269,45 @@ def home(request):
         brands.extend(additional)
 
     total_catalog_count = Product.objects.filter(available=True).count()
+    featured_bundles = list(
+        Product.objects.filter(available=True, is_bundle=True)
+        .select_related('category', 'brand')
+        .prefetch_related('bundle_items__product')
+        .order_by('-is_featured', '-id')[:6]
+    )
 
     return render(request, 'shop/home.html', {
         'banners': Banner.objects.filter(active=True),
         'catalog_tabs': home_tabs(),
         'quick_searches': quick_searches,
         'brands': brands,
+        'featured_bundles': featured_bundles,
         'total_catalog_count': total_catalog_count,
         'wishlisted_product_ids': wishlisted_ids(request),
         'jsonld': [*seo.organization_ld(request), *(seo.branch_ld(request, b, request.LANGUAGE_CODE) for b in BRANCHES)],
         **seo.home_meta(request.LANGUAGE_CODE),
+    })
+
+
+def bundle_list(request):
+    """Dedicated listing page for multi-item bundle offers."""
+    bundles = list(
+        Product.objects.filter(available=True, is_bundle=True)
+        .select_related('category', 'subcategory', 'brand')
+        .prefetch_related('bundle_items__product')
+        .order_by('-is_featured', '-id')
+    )
+    lang = request.LANGUAGE_CODE
+    meta = seo.bundles_meta(lang, count=len(bundles))
+    crumbs = [
+        ('الرئيسية' if lang == 'ar' else 'Home', reverse('shop:home')),
+        (meta['page_h1'], reverse('shop:bundle_list')),
+    ]
+    return render(request, 'shop/bundles.html', {
+        'bundles': bundles,
+        'wishlisted_product_ids': wishlisted_ids(request),
+        'jsonld': [seo.breadcrumb_ld(request, crumbs)],
+        **meta,
     })
 
 
@@ -401,6 +430,9 @@ CATEGORY_ALIASES = {
     'tablets': 'graphic-tablet',
     'tablet': 'graphic-tablet',
     'drawing-tablet': 'graphic-tablet',
+    'bundle': 'bundles',
+    'bundles': 'bundles',
+    'offers': 'bundles',
 }
 
 # Any of these in the URL makes a filtered copy of a page, which stays out of Google.
@@ -653,7 +685,7 @@ def product_list(request, category_slug=None, subcategory_slug=None, brand_slug=
 def product_detail(request, id, slug):
     """Display a single product with add-to-cart form."""
     product = get_object_or_404(
-        Product.objects.select_related('category', 'subcategory', 'brand').prefetch_related('images'),
+        Product.objects.select_related('category', 'subcategory', 'brand').prefetch_related('images', 'bundle_items__product'),
         id=id, available=True
     )
     if product.slug != slug:

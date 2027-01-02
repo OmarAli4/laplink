@@ -17,7 +17,7 @@ PHONE = '+201009019079'  # the WhatsApp number shown in the footer
 MIN_BRAND_PRODUCTS = 8   # brand pages with fewer products stay out of Google
 
 INDEXABLE_VIEWS = {
-    'shop:home', 'shop:product_list', 'shop:product_list_by_category',
+    'shop:home', 'shop:bundle_list', 'shop:product_list', 'shop:product_list_by_category',
     'shop:product_list_by_subcategory', 'shop:brand_detail', 'shop:product_detail',
     'shop:about', 'shop:shipping', 'shop:privacy', 'shop:terms', 'shop:branches', 'shop:branch_detail',
 }
@@ -107,6 +107,28 @@ def home_meta(lang):
         'page_description': 'Laptop bags, chargers, cables, power banks, mice, routers and drawing tablets. '
                             '3 shops in Cairo, or order online and pay on delivery.',
         'page_h1': 'Laptop & Mobile Accessories in Egypt',
+    }
+
+
+def bundles_meta(lang, count=0):
+    if lang == 'ar':
+        return {
+            'page_title': f'باقات وعروض التوفير في مصر | {SITE_NAME}',
+            'page_description': (
+                'تصفح باقات وعروض التوفير الجاهزة من Lap Link بأسعار أقل من الشراء المنفصل. '
+                'اطلب أونلاين وادفع عند الاستلام أو بإنستاباي.'
+            ),
+            'page_h1': 'الباقات والعروض',
+            'page_intro': 'باقات جاهزة بسعر أوفر — اطلبها أونلاين وادفع عند الاستلام أو بإنستاباي.',
+        }
+    return {
+        'page_title': f'Value Bundles & Offers in Egypt | {SITE_NAME}',
+        'page_description': (
+            'Shop curated multi-item bundles and value offers at Lap Link for less than buying separately. '
+            'Order online with cash on delivery or InstaPay.'
+        ),
+        'page_h1': 'Bundles & Offers',
+        'page_intro': 'Curated multi-item bundles at special savings. Order online with cash on delivery or InstaPay.',
     }
 
 

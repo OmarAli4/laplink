@@ -231,6 +231,40 @@
     </section>
     {% endif %}
 
+    {% if featured_bundles %}
+    <!-- ================================================================= -->
+    <!-- BUNDLES & VALUE OFFERS                                            -->
+    <!-- ================================================================= -->
+    <section id="bundles" class="relative z-10 py-10 sm:py-14 bg-white border-b border-black/[0.08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-[#111827] text-[11px] font-bold uppercase tracking-wider mb-2">
+                        <span aria-hidden="true">🎁</span>
+                        <span>{% if LANGUAGE_CODE == 'ar' %}وفّر أكثر{% else %}Save More{% endif %}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-[#111827]">
+                        {% if LANGUAGE_CODE == 'ar' %}الباقات وعروض التوفير{% else %}Bundles & Value Packs{% endif %}
+                    </h2>
+                    <p class="text-[#6E6E73] text-xs sm:text-sm mt-0.5">
+                        {% if LANGUAGE_CODE == 'ar' %}مجموعات جاهزة بسعر أقل من شراء كل قطعة لوحدها{% else %}Ready-to-go sets priced lower than buying each item separately{% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'shop:bundle_list' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0066CC] hover:text-[#004C99] transition-colors">
+                    <span>{% if LANGUAGE_CODE == 'ar' %}عرض كل الباقات{% else %}View All Bundles{% endif %}</span>
+                    <span>{% if LANGUAGE_CODE == 'ar' %}&larr;{% else %}&rarr;{% endif %}</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                {% for bundle in featured_bundles %}
+                    {% include "shop/partials/bundle_card.html" with bundle=bundle %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <!-- ================================================================= -->
     <!-- SECTION 4: DIRECT CATALOG TABS (EASY 1-CLICK BROWSING & BUYING)   -->
     <!-- ================================================================= -->

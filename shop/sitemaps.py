@@ -24,6 +24,8 @@ class BilingualSitemap(Sitemap):
 class PageSitemap(BilingualSitemap):
     def items(self):
         pages = ['home', 'product_list', 'about', 'branches', 'shipping']
+        if Product.objects.filter(available=True, is_bundle=True).exists():
+            pages.append('bundle_list')
         return pages + (['privacy', 'terms'] if settings.LEGAL_PAGES_APPROVED else [])
 
     def location(self, item):

@@ -2,7 +2,7 @@ from decimal import Decimal
 from django.contrib import admin
 from django.db.models import Count
 from unfold.admin import ModelAdmin, TabularInline
-from .models import Category, SubCategory, Product, Banner, Brand, ProductImage, ProductSpec, Announcement
+from .models import Category, SubCategory, Product, Bundle, BundleItem, Banner, Brand, ProductImage, ProductSpec, Announcement
 
 
 from django.utils.html import format_html
@@ -74,12 +74,20 @@ class ProductSpecInline(TabularInline):
     extra = 4
 
 
+class BundleItemInline(TabularInline):
+    model = BundleItem
+    fk_name = 'bundle'
+    extra = 3
+    fields = ['product', 'item_name', 'item_name_ar', 'quantity', 'order']
+    autocomplete_fields = ['product']
+
+
 @admin.register(Product)
 class ProductAdmin(ModelAdmin):
     list_display = ['product_preview', 'name', 'category', 'subcategory', 'brand', 'price', 'stock_quantity', 'availability_badge', 'featured_badge']
     list_display_links = ['product_preview', 'name']
     list_editable = ['price', 'stock_quantity']
-    list_filter = ['available', 'is_featured', 'category', 'subcategory', 'brand', 'created']
+    list_filter = ['available', 'is_featured', 'is_bundle', 'category', 'subcategory', 'brand', 'created']
     search_fields = ['name', 'name_ar', 'description']
     @admin.action(description="✨ Standardize Titles with AI (Clean English Format)")
     def standardize_titles_with_ai(self, request, queryset):
@@ -167,7 +175,7 @@ class ProductAdmin(ModelAdmin):
         return super().change_view(request, object_id, form_url, extra_context)
 
     actions = [hide_products, standardize_titles_with_ai, run_ai_vision_tagging, apply_10_percent_discount, increase_10_percent_price]
-    inlines = [ProductImageInline, ProductSpecInline]
+    inlines = [BundleItemInline, ProductImageInline, ProductSpecInline]
     readonly_fields = ['search_indexed_at']
     
     fieldsets = (
@@ -175,10 +183,10 @@ class ProductAdmin(ModelAdmin):
             'fields': ('category', 'subcategory', 'brand', 'name', 'name_ar', 'slug', 'image', 'description', 'description_ar')
         }),
         ('Pricing & Stock', {
-            'fields': ('price', 'sale_price', 'sale_start', 'sale_end', 'stock_quantity', 'available')
+            'fields': ('price', 'compare_at_price', 'sale_price', 'sale_start', 'sale_end', 'stock_quantity', 'available')
         }),
         ('Display Settings', {
-            'fields': ('is_featured',)
+            'fields': ('is_featured', 'is_bundle')
         }),
         ('Smart Search', {
             'classes': ('collapse',),
@@ -191,6 +199,104 @@ class ProductAdmin(ModelAdmin):
             return format_html('<img src="{}" class="w-10 h-10 rounded-lg object-contain bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 shadow-sm" />', obj.image.url)
         return "📦"
     product_preview.short_description = "Image"
+
+    @admin.display(description="Status")
+    def availability_badge(self, obj):
+        if not obj.available:
+            return "Hidden"
+        return "Visible" if obj.stock_quantity else "Visible, out of stock"
+
+    @admin.display(description="Featured")
+    def featured_badge(self, obj):
+        return "Featured" if obj.is_featured else "Standard"
+
+
+@admin.register(Bundle)
+class BundleAdmin(ModelAdmin):
+    list_display = [
+        'product_preview', 'name', 'items_summary', 'price',
+        'compare_at_price', 'savings_display', 'stock_quantity',
+        'availability_badge', 'featured_badge',
+    ]
+    list_display_links = ['product_preview', 'name']
+    list_editable = ['price', 'compare_at_price', 'stock_quantity']
+    list_filter = ['available', 'is_featured', 'category', 'created']
+    search_fields = ['name', 'name_ar', 'description', 'bundle_items__item_name', 'bundle_items__item_name_ar']
+    prepopulated_fields = {'slug': ('name',)}
+    inlines = [BundleItemInline, ProductImageInline, ProductSpecInline]
+    readonly_fields = ['search_indexed_at']
+
+    fieldsets = (
+        ('General Information', {
+            'fields': ('name', 'name_ar', 'slug', 'category', 'brand', 'image', 'description', 'description_ar')
+        }),
+        ('Bundle Pricing & Stock', {
+            'fields': ('price', 'compare_at_price', 'stock_quantity', 'available', 'is_featured')
+        }),
+        ('Optional Flash Sale Window', {
+            'classes': ('collapse',),
+            'fields': ('sale_price', 'sale_start', 'sale_end')
+        }),
+        ('Smart Search', {
+            'classes': ('collapse',),
+            'fields': ('search_tags', 'search_indexed_at')
+        }),
+    )
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .filter(is_bundle=True)
+            .select_related('category', 'brand')
+            .prefetch_related('bundle_items__product')
+        )
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        bundles_cat = Category.objects.filter(slug='bundles').first()
+        if bundles_cat:
+            initial.setdefault('category', bundles_cat.pk)
+        return initial
+
+    def save_model(self, request, obj, form, change):
+        obj.is_bundle = True
+        if not obj.category_id:
+            category, _ = Category.objects.get_or_create(
+                slug='bundles',
+                defaults={'name': 'Bundles & Offers', 'name_ar': 'باقات وعروض'},
+            )
+            obj.category = category
+        super().save_model(request, obj, form, change)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.order_items.exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def product_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" class="w-10 h-10 rounded-lg object-contain bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 shadow-sm" />',
+                obj.image.url,
+            )
+        return "🎁"
+    product_preview.short_description = "Image"
+
+    @admin.display(description="Included Items")
+    def items_summary(self, obj):
+        items = list(obj.bundle_items.all())
+        if not items:
+            return "—"
+        summary = ", ".join(str(item) for item in items[:3])
+        if len(items) > 3:
+            summary += f" (+{len(items) - 3})"
+        return summary
+
+    @admin.display(description="Savings")
+    def savings_display(self, obj):
+        if obj.has_compare_discount:
+            return f"-{obj.formatted_bundle_savings} EGP ({obj.compare_discount_percentage}%)"
+        return "—"
 
     @admin.display(description="Status")
     def availability_badge(self, obj):
