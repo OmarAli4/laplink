@@ -17,7 +17,7 @@ jobs:
       SECRET_KEY: "ci-test-secret-key-not-for-prod"
       ALLOWED_HOSTS: "localhost,127.0.0.1"
       SEARCH_ENABLE_SEMANTIC: "false"
-      DATA_DIR: "${{ runner.temp }}/laplink-data"
+      DATA_DIR: "/tmp/laplink-data"
 
     steps:
       - name: Checkout repository
