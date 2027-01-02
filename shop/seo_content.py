@@ -1,9 +1,10 @@
 """Bilingual copy for category, subcategory and information pages.
 
 Rules for editing: write for shoppers, and state only facts the owner has confirmed.
-Confirmed so far: cash on delivery, InstaPay, EGP 120 shipping.
-Not confirmed, so never mention here: warranty, returns, delivery times or areas, "authorized" brands.
+Confirmed so far: cash on delivery, InstaPay, EGP 120 shipping, and the warranty and returns in POLICY below.
+Not confirmed, so never mention here: any other warranty, delivery times or areas, "authorized" brands.
 """
+import re
 
 
 def _page(en_h1, en_intro, en_q, en_a, ar_h1, ar_intro, ar_q, ar_a):
@@ -231,11 +232,66 @@ SUBCATEGORIES = {
 }
 
 
+# The store's policy, word for word as printed on its receipts. Change it only when the owner changes it.
+POLICY = {
+    'en': {
+        'short': 'All chargers, cables and batteries have a three-month warranty from Lap Link.',
+        'agent': 'Laptops, mobile phones and tablets have an 11-month warranty from the agent.',
+        'none': 'There is no warranty on cases or screen protectors.',
+        'returns': 'Exchange and return within 14 days, with the original invoice, a technical report and all contents.',
+    },
+    'ar': {
+        'short': 'جميع الشواحن والكابلات والبطاريات ضمان ثلاث شهور من شركة لاب لينك.',
+        'agent': 'اللاب توب والموبايل والتابلت ضمان 11 شهر من الوكيل.',
+        'none': 'لا يوجد ضمان للجراب وواقي الشاشة.',
+        'returns': 'الاستبدال والاسترجاع خلال 14 يوم بأصل الفاتورة وبتقرير فني وجميع المحتويات.',
+    },
+}
+
+# Product types that hold chargers, cables and power banks. Some also hold other things, so the name must match too.
+_SHORT_TYPES = {'chargers-gan', 'cables-adapters', 'power-banks', 'holders-mounts', 'display-cables', 'network-adapters'}
+_SHORT_NAME = re.compile(r'charger|charging|cable|power ?bank|\d ?mah\b|battery', re.I)
+_AGENT_NAME = re.compile(r'\b(ipad|iphone|macbook|laptop)\b', re.I)
+_ACCESSORY = re.compile(r'\b(case|cover|protector|sleeve|stand|pencil)\b', re.I)
+
+
+def warranty_for(product, lang):
+    """The warranty line for this product, or '' when the policy doesn't name its kind."""
+    kind = product.subcategory.slug if product.subcategory else ''
+    if kind in _SHORT_TYPES and _SHORT_NAME.search(product.name):
+        return POLICY[lang]['short']
+    if kind == 'ipad-devices' and _AGENT_NAME.search(product.name) and not _ACCESSORY.search(product.name):
+        return POLICY[lang]['agent']
+    return ''
+
+
 # --- Information pages -----------------------------------------------------------
 # Privacy and terms are DRAFTS. They stay hidden on the live site until the owner approves
 # them and LEGAL_PAGES_APPROVED=True is set.
 
 INFO_PAGES = {
+    'returns': {
+        'en': {
+            'title': 'Warranty & Returns', 'draft': False,
+            'description': 'Lap Link warranty periods, and how to exchange or return a product within 14 days.',
+            'sections': [
+                ('Chargers, cables and batteries', POLICY['en']['short']),
+                ('Laptops, phones and tablets', POLICY['en']['agent']),
+                ('Cases and screen protectors', POLICY['en']['none']),
+                ('Exchange and return', POLICY['en']['returns']),
+            ],
+        },
+        'ar': {
+            'title': 'الضمان والاسترجاع', 'draft': False,
+            'description': 'مدة الضمان في Lap Link، وشروط الاستبدال والاسترجاع خلال 14 يوم.',
+            'sections': [
+                ('الشواحن والكابلات والبطاريات', POLICY['ar']['short']),
+                ('اللاب توب والموبايل والتابلت', POLICY['ar']['agent']),
+                ('الجراب وواقي الشاشة', POLICY['ar']['none']),
+                ('الاستبدال والاسترجاع', POLICY['ar']['returns']),
+            ],
+        },
+    },
     'shipping': {
         'en': {
             'title': 'Shipping & Payment', 'draft': False,
@@ -290,7 +346,7 @@ INFO_PAGES = {
                 ('Orders', 'Sending an order is a request to buy. We may contact you to confirm it. If a product is not available, we will tell you.'),
                 ('Prices', 'Prices are in Egyptian pounds. Shipping of EGP 120 is added at checkout.'),
                 ('Payment', 'You can pay cash on delivery or by InstaPay.'),
-                ('Returns and warranty', '[OWNER TO WRITE: return period, conditions, who pays return shipping, and warranty for each brand.]'),
+                ('Returns and warranty', ' '.join(POLICY['en'].values())),
             ],
         },
         'ar': {
@@ -300,7 +356,7 @@ INFO_PAGES = {
                 ('الطلبات', 'إرسال الطلب معناه إنك عايز تشتري. ممكن نتواصل معاك للتأكيد، ولو المنتج مش متوفر هنبلغك.'),
                 ('الأسعار', 'الأسعار بالجنيه المصري، وبيتضاف عليها 120 جنيه شحن عند تأكيد الطلب.'),
                 ('الدفع', 'تقدر تدفع كاش عند الاستلام أو عن طريق إنستاباي.'),
-                ('الاسترجاع والضمان', '[يكتبها صاحب المتجر: مدة الاسترجاع وشروطه، ومين بيدفع شحن المرتجع، وضمان كل ماركة.]'),
+                ('الاسترجاع والضمان', ' '.join(POLICY['ar'].values())),
             ],
         },
     },

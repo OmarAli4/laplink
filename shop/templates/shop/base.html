@@ -387,6 +387,11 @@
                                 {% if LANGUAGE_CODE == 'ar' %}الشحن والدفع{% else %}Shipping & Payment{% endif %}
                             </a>
                         </li>
+                        <li>
+                            <a href="{% url 'shop:returns' %}" class="hover:text-[#0066CC] font-medium transition-colors">
+                                {% trans "Warranty & Returns" %}
+                            </a>
+                        </li>
                         {% if show_legal_pages %}
                         <li>
                             <a href="{% url 'shop:privacy' %}" class="hover:text-[#0066CC] font-medium transition-colors">

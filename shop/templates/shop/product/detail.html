@@ -321,6 +321,13 @@
                             {% if LANGUAGE_CODE == 'ar' %}ابعتلنا على 01009019079 لو عندك سؤال عن المنتج.{% else %}Message 01009019079 with any question about this product.{% endif %}
                         </p>
                     </div>
+
+                    <div class="sm:col-span-2 p-5 rounded-3xl bg-[#F5F5F7] border border-black/[0.08]">
+                        <h3 class="text-sm font-bold text-[#111827] mb-1">{% trans "Warranty & Returns" %}</h3>
+                        {% if warranty %}<p class="text-xs text-[#6E6E73] leading-relaxed">{{ warranty }}</p>{% endif %}
+                        <p class="text-xs text-[#6E6E73] leading-relaxed">{{ returns_policy }}</p>
+                        <p class="mt-3 text-xs"><a href="{% url 'shop:returns' %}" class="font-semibold text-[#0066CC]">{% trans "Read the full policy" %}</a></p>
+                    </div>
                 </div>
 
             </div>
