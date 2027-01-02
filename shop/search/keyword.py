@@ -6,7 +6,7 @@ No substring matching inside tokens to eliminate false positives.
 import difflib
 from typing import List, Tuple, Dict, Any
 
-from .normalize import tokenize, stem
+from .normalize import normalize, tokenize, stem
 
 FIELD_WEIGHTS = {
     'N': 3.0,  # Name
@@ -18,19 +18,45 @@ FIELD_WEIGHTS = {
 }
 
 
-def keyword_rank(query: str, index: Dict[str, Any]) -> List[Tuple[int, float]]:
+# Words shoppers type that the product names spell differently. Keys and values are normalized.
+REWRITES = {
+    'powerbank': 'power bank', 'powerbanks': 'power bank', 'باور بانك': 'power bank', 'باوربانك': 'power bank',
+    'airpods': 'earbuds', 'airpod': 'earbuds', 'ايربودز': 'earbuds', 'ايربود': 'earbuds',
+    'type c': 'usbc', 'type-c': 'usbc', 'usb c': 'usbc', 'usb-c': 'usbc',
+    'انكر': 'anker', 'بلوتوث': 'bluetooth',
+}
+# Words that also mean something else in the catalog; a match on any of them counts.
+ALSO = {'سماعه': ['earbuds', 'headphones'], 'سماعات': ['earbuds', 'headphones'], 'usbc': ['typec', 'c']}
+
+
+def _words(query: str) -> List[set]:
+    """One set of acceptable tokens for each word the shopper typed."""
+    text = f' {normalize(query)} '
+    for typed, means in REWRITES.items():
+        text = text.replace(f' {normalize(typed)} ', f' {means} ')
+    words = []
+    for word in text.split():
+        tokens = set(tokenize(word))
+        for extra in ALSO.get(word, []):
+            tokens.update(tokenize(extra))
+        if tokens:
+            words.append(tokens)
+    return words
+
+
+def keyword_rank(query: str, index: Dict[str, Any], all_words: bool = True) -> List[Tuple[int, float]]:
     """
     Ranks products in index by keyword relevance to query.
-    Returns list of (product_id, score) sorted descending by score (> 0 only).
+    A product must match every word typed, unless all_words is False (long AI Finder requests).
+    Returns list of (product_id, score) sorted descending by score.
     """
-    q_tokens = tokenize(query)
+    words = _words(query)
+    q_tokens = list(dict.fromkeys(t for word in words for t in word))
     if not q_tokens:
         return []
 
     vocab = index.get("vocab", set())
     products = index.get("items", [])
-
-    total_tokens = len(q_tokens)
 
     # Precompute per-token properties
     token_meta = []
@@ -53,8 +79,7 @@ def keyword_rank(query: str, index: Dict[str, Any]) -> List[Tuple[int, float]]:
     for item in products:
         fields = item.get("fields", {})
         stems_dict = item.get("stems", {})
-        matched_tokens = 0
-        score_sum = 0.0
+        matched = {}  # token -> best credit
 
         for tm in token_meta:
             q = tm["token"]
@@ -102,12 +127,12 @@ def keyword_rank(query: str, index: Dict[str, Any]) -> List[Tuple[int, float]]:
                         best_credit = credit
 
             if best_credit > 0:
-                matched_tokens += 1
-                score_sum += best_credit
+                matched[q] = best_credit
 
-        if matched_tokens > 0:
-            coverage = matched_tokens / total_tokens
-            final_score = score_sum * coverage
+        per_word = [max((matched.get(t, 0.0) for t in word), default=0.0) for word in words]
+        hits = sum(1 for credit in per_word if credit)
+        if hits and (hits == len(words) or not all_words):
+            final_score = sum(per_word) * hits / len(words)
             results.append((item["id"], round(final_score, 4)))
 
     results.sort(key=lambda x: x[1], reverse=True)
