@@ -11,102 +11,6 @@
      x-data="{ activeTab: 'featured' }">
 
     <!-- ================================================================= -->
-    <!-- SECTION 1: INSTANT SMART SEARCH BAR & QUICK TAGS (ABOVE THE FOLD) -->
-    <!-- ================================================================= -->
-    <section class="relative z-30 pt-5 pb-4 bg-[#F5F5F7] border-b border-black/[0.08]">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 class="mb-3 text-center text-lg sm:text-2xl font-extrabold font-display text-[#111827] tracking-tight">{{ page_h1 }}</h1>
-            <a href="#branches" class="press mx-auto mb-4 flex w-fit items-center gap-2 px-4 py-2 rounded-full bg-white border border-black/[0.08] hover:border-black/25 text-xs sm:text-sm font-semibold text-[#111827] shadow-sm">
-                <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="1.8"/></svg>
-                <span>{% if LANGUAGE_CODE == 'ar' %}3 فروع: مصر الجديدة والقاهرة الجديدة{% else %}3 shops: Heliopolis and New Cairo{% endif %}</span>
-            </a>
-            <form action="{% url 'shop:product_list' %}" method="get" class="relative" x-data="{ openDropdown: false }" @click.away="openDropdown = false">
-                <div class="relative flex items-center">
-                    <input type="search"
-                           name="q"
-                           aria-label="{% trans 'Search' %}"
-                           autocomplete="off"
-                           @focus="openDropdown = true"
-                           @input="openDropdown = true"
-                           hx-get="{% url 'shop:search_autocomplete' %}"
-                           hx-trigger="keyup changed delay:250ms"
-                           hx-target="#home-search-results"
-                           placeholder="{% if LANGUAGE_CODE == 'ar' %}ابحث عن شاحن، شنطة لابتوب، سماعة، راوتر...{% else %}Search chargers, laptop bags, earbuds, routers...{% endif %}"
-                           class="w-full py-3.5 {% if LANGUAGE_CODE == 'ar' %}pr-12 pl-24 sm:pl-28{% else %}pl-12 pr-24 sm:pr-28{% endif %} rounded-full border border-black/[0.12] bg-white text-xs sm:text-sm text-[#1D1D1F] placeholder-[#6E6E73] shadow-sm focus:border-[#111827] focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
-
-                    <svg class="w-5 h-5 text-[#6E6E73] absolute {% if LANGUAGE_CODE == 'ar' %}right-4{% else %}left-4{% endif %} pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-
-                    <button type="submit"
-                            class="absolute {% if LANGUAGE_CODE == 'ar' %}left-1.5{% else %}right-1.5{% endif %} px-5 py-2.5 rounded-full bg-[#111827] hover:bg-black text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-sm">
-                        {% if LANGUAGE_CODE == 'ar' %}بحث{% else %}Search{% endif %}
-                    </button>
-                </div>
-
-                <!-- Live HTMX Autocomplete Container -->
-                <div id="home-search-results" x-show="openDropdown" class="absolute left-0 right-0 top-full z-50"></div>
-            </form>
-
-            <!-- Quick 1-Click Search Shortcuts (Real Product Photos) -->
-            <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] shrink-0">
-                    {% if LANGUAGE_CODE == 'ar' %}الأكثر بحثاً:{% else %}Popular:{% endif %}
-                </span>
-                {% for item in quick_searches %}
-                <a href="{% if item.url %}{{ item.url }}{% else %}{% url 'shop:product_list' %}?q={{ item.query|urlencode }}{% endif %}"
-                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white hover:bg-[#E8E8ED] text-[#1D1D1F] hover:text-black border border-black/[0.08] hover:border-black/25 text-xs font-semibold whitespace-nowrap transition-all duration-200 shadow-sm shrink-0 group">
-                    <img src="{% static item.image %}" alt="" class="w-4 h-4 object-contain shrink-0 group-hover:scale-110 transition-transform">
-                    <span>{% if LANGUAGE_CODE == 'ar' %}{{ item.label_ar }}{% else %}{{ item.label_en }}{% endif %}</span>
-                </a>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
-
-    <!-- ================================================================= -->
-    <!-- SECTION 2: SHOP BY CATEGORY (IMMEDIATELY VISIBLE ABOVE THE FOLD)  -->
-    <!-- ================================================================= -->
-    {% include 'shop/partials/category_carousel.html' %}
-
-    <!-- ================================================================= -->
-    <!-- SECTION 3: SHOP BY BRAND STRIP (OFFICIAL VECTOR LOGOS, NO LETTERS)-->
-    <!-- ================================================================= -->
-    {% if brands %}
-    <section class="relative z-15 py-5 sm:py-6 bg-[#F5F5F7] border-b border-black/[0.08]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between mb-3.5">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#111827]"></span>
-                    <h2 class="text-sm sm:text-base font-extrabold font-display text-[#111827] tracking-tight">
-                        {% if LANGUAGE_CODE == 'ar' %}تسوق حسب الماركة{% else %}Shop by Brand{% endif %}
-                    </h2>
-                </div>
-                <a href="{% url 'shop:product_list' %}" class="inline-flex items-center gap-1 text-xs font-bold text-[#0066CC] hover:text-[#004C99] transition-colors">
-                    <span>{% if LANGUAGE_CODE == 'ar' %}كل الماركات{% else %}All Brands{% endif %}</span>
-                    <svg class="w-3.5 h-3.5 {% if LANGUAGE_CODE == 'ar' %}rotate-180{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-
-            <!-- Brands Horizontal Carousel -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth pb-1.5 pt-0.5">
-                {% for brand in brands %}
-                <a href="{{ brand.get_absolute_url }}"
-                   class="group flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white border border-black/[0.08] hover:border-black/25 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm">
-                    <div class="w-10 h-6 sm:w-12 sm:h-7 flex items-center justify-center p-0.5 bg-[#F5F5F7] rounded-lg border border-black/[0.06] group-hover:scale-105 transition-transform duration-200 shrink-0">
-                        <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="max-w-full max-h-full object-contain filter group-hover:brightness-105" loading="lazy">
-                    </div>
-                    <span class="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-black transition-colors whitespace-nowrap">
-                        {{ brand.name }}
-                    </span>
-                </a>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- ================================================================= -->
     <!-- SECTION 3: PROMO BANNERS + COMPACT 4-PILLAR TRUST BAR             -->
     <!-- ================================================================= -->
     <section class="relative z-10 py-6 sm:py-8 bg-white border-b border-black/[0.08]">
@@ -230,6 +134,102 @@
 
         </div>
     </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 1: INSTANT SMART SEARCH BAR & QUICK TAGS (ABOVE THE FOLD) -->
+    <!-- ================================================================= -->
+    <section class="relative z-30 pt-5 pb-4 bg-[#F5F5F7] border-b border-black/[0.08]">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="mb-3 text-center text-lg sm:text-2xl font-extrabold font-display text-[#111827] tracking-tight">{{ page_h1 }}</h1>
+            <a href="#branches" class="press mx-auto mb-4 flex w-fit items-center gap-2 px-4 py-2 rounded-full bg-white border border-black/[0.08] hover:border-black/25 text-xs sm:text-sm font-semibold text-[#111827] shadow-sm">
+                <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s-7-6.1-7-11a7 7 0 1114 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" stroke-width="1.8"/></svg>
+                <span>{% if LANGUAGE_CODE == 'ar' %}3 فروع: مصر الجديدة والقاهرة الجديدة{% else %}3 shops: Heliopolis and New Cairo{% endif %}</span>
+            </a>
+            <form action="{% url 'shop:product_list' %}" method="get" class="relative" x-data="{ openDropdown: false }" @click.away="openDropdown = false">
+                <div class="relative flex items-center">
+                    <input type="search"
+                           name="q"
+                           aria-label="{% trans 'Search' %}"
+                           autocomplete="off"
+                           @focus="openDropdown = true"
+                           @input="openDropdown = true"
+                           hx-get="{% url 'shop:search_autocomplete' %}"
+                           hx-trigger="keyup changed delay:250ms"
+                           hx-target="#home-search-results"
+                           placeholder="{% if LANGUAGE_CODE == 'ar' %}ابحث عن شاحن، شنطة لابتوب، سماعة، راوتر...{% else %}Search chargers, laptop bags, earbuds, routers...{% endif %}"
+                           class="w-full py-3.5 {% if LANGUAGE_CODE == 'ar' %}pr-12 pl-24 sm:pl-28{% else %}pl-12 pr-24 sm:pr-28{% endif %} rounded-full border border-black/[0.12] bg-white text-xs sm:text-sm text-[#1D1D1F] placeholder-[#6E6E73] shadow-sm focus:border-[#111827] focus:ring-2 focus:ring-black/10 focus:outline-none transition-all">
+
+                    <svg class="w-5 h-5 text-[#6E6E73] absolute {% if LANGUAGE_CODE == 'ar' %}right-4{% else %}left-4{% endif %} pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+
+                    <button type="submit"
+                            class="absolute {% if LANGUAGE_CODE == 'ar' %}left-1.5{% else %}right-1.5{% endif %} px-5 py-2.5 rounded-full bg-[#111827] hover:bg-black text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-sm">
+                        {% if LANGUAGE_CODE == 'ar' %}بحث{% else %}Search{% endif %}
+                    </button>
+                </div>
+
+                <!-- Live HTMX Autocomplete Container -->
+                <div id="home-search-results" x-show="openDropdown" class="absolute left-0 right-0 top-full z-50"></div>
+            </form>
+
+            <!-- Quick 1-Click Search Shortcuts (Real Product Photos) -->
+            <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] shrink-0">
+                    {% if LANGUAGE_CODE == 'ar' %}الأكثر بحثاً:{% else %}Popular:{% endif %}
+                </span>
+                {% for item in quick_searches %}
+                <a href="{% if item.url %}{{ item.url }}{% else %}{% url 'shop:product_list' %}?q={{ item.query|urlencode }}{% endif %}"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white hover:bg-[#E8E8ED] text-[#1D1D1F] hover:text-black border border-black/[0.08] hover:border-black/25 text-xs font-semibold whitespace-nowrap transition-all duration-200 shadow-sm shrink-0 group">
+                    <img src="{% static item.image %}" alt="" class="w-4 h-4 object-contain shrink-0 group-hover:scale-110 transition-transform">
+                    <span>{% if LANGUAGE_CODE == 'ar' %}{{ item.label_ar }}{% else %}{{ item.label_en }}{% endif %}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 2: SHOP BY CATEGORY (IMMEDIATELY VISIBLE ABOVE THE FOLD)  -->
+    <!-- ================================================================= -->
+    {% include 'shop/partials/category_carousel.html' %}
+
+    <!-- ================================================================= -->
+    <!-- SECTION 3: SHOP BY BRAND STRIP (OFFICIAL VECTOR LOGOS, NO LETTERS)-->
+    <!-- ================================================================= -->
+    {% if brands %}
+    <section class="relative z-15 py-5 sm:py-6 bg-[#F5F5F7] border-b border-black/[0.08]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-3.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#111827]"></span>
+                    <h2 class="text-sm sm:text-base font-extrabold font-display text-[#111827] tracking-tight">
+                        {% if LANGUAGE_CODE == 'ar' %}تسوق حسب الماركة{% else %}Shop by Brand{% endif %}
+                    </h2>
+                </div>
+                <a href="{% url 'shop:product_list' %}" class="inline-flex items-center gap-1 text-xs font-bold text-[#0066CC] hover:text-[#004C99] transition-colors">
+                    <span>{% if LANGUAGE_CODE == 'ar' %}كل الماركات{% else %}All Brands{% endif %}</span>
+                    <svg class="w-3.5 h-3.5 {% if LANGUAGE_CODE == 'ar' %}rotate-180{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            <!-- Brands Horizontal Carousel -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth pb-1.5 pt-0.5">
+                {% for brand in brands %}
+                <a href="{{ brand.get_absolute_url }}"
+                   class="group flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white border border-black/[0.08] hover:border-black/25 hover:shadow-md transition-all duration-200 shrink-0 shadow-sm">
+                    <div class="w-10 h-6 sm:w-12 sm:h-7 flex items-center justify-center p-0.5 bg-[#F5F5F7] rounded-lg border border-black/[0.06] group-hover:scale-105 transition-transform duration-200 shrink-0">
+                        <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="max-w-full max-h-full object-contain filter group-hover:brightness-105" loading="lazy">
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-black transition-colors whitespace-nowrap">
+                        {{ brand.name }}
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
     <!-- ================================================================= -->
     <!-- SECTION 4: DIRECT CATALOG TABS (EASY 1-CLICK BROWSING & BUYING)   -->
